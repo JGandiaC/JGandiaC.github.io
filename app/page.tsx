@@ -1,11 +1,18 @@
 import CaseFlows from "./components/CaseFlows";
+import HeroBackdrop from "./components/HeroBackdrop";
+import Reveal from "./components/Reveal";
+import Spotlight from "./components/Spotlight";
 import PlatformMap from "./components/PlatformMap";
 import { activity, cases, person, pillars, principles, stack, work } from "./content";
 
 export default function Home() {
   return (
     <main>
+      <Spotlight />
+      <Reveal />
+      <div className="progress" aria-hidden="true" />
       <header className="hero">
+        <HeroBackdrop />
         <div className="hero-text">
           <img className="avatar" src="/avatar.png" alt="" width={64} height={64} />
           <h1>{person.name}</h1>
@@ -100,8 +107,14 @@ export default function Home() {
       </section>
 
       <footer className="footer">
-        <p>
-          ¿Hablamos? Escríbeme por{" "}
+        <svg className="waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+          <path className="wave w1" d="M0 60 Q150 30 300 60 T600 60 T900 60 T1200 60 T1500 60 V120 H0Z" />
+          <path className="wave w2" d="M0 74 Q150 50 300 74 T600 74 T900 74 T1200 74 T1500 74 V120 H0Z" />
+          <path className="wave w3" d="M0 88 Q150 70 300 88 T600 88 T900 88 T1200 88 T1500 88 V120 H0Z" />
+        </svg>
+        <p className="footer-title">¿Hablamos?</p>
+        <p className="footer-text">
+          Escríbeme por{" "}
           {person.linkedin ? <a href={person.linkedin}>LinkedIn</a> : <a href={person.github}>GitHub</a>}
           {person.email && <> o a <a href={`mailto:${person.email}`}>{person.email}</a></>}.
         </p>
