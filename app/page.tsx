@@ -1,5 +1,6 @@
+import CaseFlows from "./components/CaseFlows";
 import PlatformMap from "./components/PlatformMap";
-import { activity, person, pillars, stack, work } from "./content";
+import { activity, cases, person, pillars, principles, stack, work } from "./content";
 
 export default function Home() {
   return (
@@ -33,8 +34,14 @@ export default function Home() {
         </dl>
       </section>
 
+      <section className="band" aria-labelledby="casos">
+        <h2 id="casos">Cómo funcionan</h2>
+        <p className="note">Cinco piezas de la plataforma, paso a paso. Elige un caso y recorre su flujo.</p>
+        <CaseFlows cases={cases} />
+      </section>
+
       <section className="band" aria-labelledby="trabajo">
-        <h2 id="trabajo">Qué he construido</h2>
+        <h2 id="trabajo">Todo lo que he construido</h2>
         <p className="note">
           Casi todo vive en repositorios privados, así que aquí cuento el qué y el cómo. Abre cada línea para ver el detalle.
         </p>
@@ -51,6 +58,18 @@ export default function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="band" aria-labelledby="principios">
+        <h2 id="principios">Cómo trabajo</h2>
+        <dl className="principles">
+          {principles.map((p) => (
+            <div key={p.title}>
+              <dt>{p.title}</dt>
+              <dd>{p.text}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="band" aria-labelledby="stack">
