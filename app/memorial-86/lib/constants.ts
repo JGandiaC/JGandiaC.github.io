@@ -8,10 +8,10 @@ export const asset = (path: string) => `${BASE_PATH}/${path.replace(/^\//, "")}`
 
 export const OFFICIAL_RECORDS_URL = asset("caidos.json");
 
-export const DEFAULT_TRACKS = [
-  { id: "4n", title: "4N", src: asset("music/4N.mp3") },
-  { id: "voice-of-the-chord", title: "Voice of the Chord", src: asset("music/Voice-of-the-Chord.mp3") },
-] as const;
+// Files are named by the first 12 hex chars of their SHA-256; the label shows the same id.
+const track = (hash: string) => ({ id: hash, title: `TX-${hash.slice(0, 6).toUpperCase()}`, src: asset(`music/${hash}.mp3`) });
+
+export const DEFAULT_TRACKS = [track("509b0948900e"), track("c994f73c6563"), track("03ef941c07a7"), track("988ee5262b18")];
 
 export const STORAGE_KEYS = {
   personal: "memorial86:personal",
