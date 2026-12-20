@@ -31,6 +31,7 @@ export function createSharedUniforms(): Record<string, THREE.IUniform> {
     uFogNear: { value: 6 },
     uFogFar: { value: 62 },
     uLily: { value: 1 },
+    uGlow: { value: 0 },
   };
 }
 
@@ -132,6 +133,7 @@ const lilyVertex = /* glsl */ `
 
 const lilyFragment = /* glsl */ `
   uniform vec3 uFogColor;
+  uniform float uGlow;
   varying float vU;
   varying float vPart;
   varying float vFog;
@@ -142,13 +144,16 @@ const lilyFragment = /* glsl */ `
     vec3 petal = mix(vec3(0.42, 0.04, 0.06), vec3(0.93, 0.17, 0.16), smoothstep(0.0, 0.9, vU));
     vec3 stamen = mix(vec3(0.8, 0.12, 0.12), vec3(1.0, 0.6, 0.55), vU);
     vec3 c = vPart < 0.5 ? stem : (vPart < 1.5 ? petal : stamen);
+    c += vec3(0.35, 0.06, 0.05) * uGlow * vH;
     gl_FragColor = vec4(mix(c, uFogColor, vFog), 1.0);
   }
 `;
 
-export function createLilyField(count: number, uniforms: Record<string, THREE.IUniform>) {
+type Region = { x0: number; x1: number; z0: number; z1: number };
+
+export function createLilyField(count: number, uniforms: Record<string, THREE.IUniform>, region?: Region, seed = 8686) {
   const geo = lilyGeometry();
-  const rng = createRng(8686);
+  const rng = createRng(seed);
   const phases = new Float32Array(count);
   const mesh = new THREE.InstancedMesh(
     geo,
@@ -160,9 +165,13 @@ export function createLilyField(count: number, uniforms: Record<string, THREE.IU
   const s = new THREE.Vector3();
   const v = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
-    const z = 2 - Math.pow(rng.next(), 1.35) * 70; // denser near the camera, behind the tag plane
-    const spread = 5 + Math.abs(z) * 0.8;
-    v.set(rng.range(-spread, spread), 0, z);
+    if (region) {
+      v.set(rng.range(region.x0, region.x1), 0, region.z1 - Math.pow(rng.next(), 1.6) * (region.z1 - region.z0));
+    } else {
+      const z = 2 - Math.pow(rng.next(), 1.35) * 70; // denser near the camera
+      const spread = 5 + Math.abs(z) * 0.8;
+      v.set(rng.range(-spread, spread), 0, z);
+    }
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng.range(0, Math.PI * 2));
     const k = rng.range(0.75, 1.45);
     s.set(k, k * rng.range(0.85, 1.2), k);
@@ -203,6 +212,73 @@ export function createGround(uniforms: Record<string, THREE.IUniform>) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = -1;
   return mesh;
+}
+
+/** Empty lily instances (offered flowers), placed by the caller. */
+export function createLilyInstances(max: number, uniforms: Record<string, THREE.IUniform>) {
+  const geo = lilyGeometry();
+  const phases = new Float32Array(max);
+  for (let i = 0; i < max; i++) phases[i] = (i * 2.399) % (Math.PI * 2);
+  geo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phases, 1));
+  const mesh = new THREE.InstancedMesh(
+    geo,
+    new THREE.ShaderMaterial({ vertexShader: lilyVertex, fragmentShader: lilyFragment, uniforms, side: THREE.DoubleSide }),
+    max,
+  );
+  mesh.count = 0;
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/** Burst of petals thrown up when a flower lands; restart by resetting uBurst to 0. */
+export function createBurst(uniforms: Record<string, THREE.IUniform>) {
+  const n = 48;
+  const rng = createRng(4848);
+  const dirs = new Float32Array(n * 3);
+  const seeds = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = rng.range(0, Math.PI * 2);
+    const up = rng.range(0.6, 1.6);
+    const out = rng.range(0.3, 0.9);
+    dirs.set([Math.cos(a) * out, up, Math.sin(a) * out], i * 3);
+    seeds[i] = rng.next();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute("aDir", new THREE.Float32BufferAttribute(dirs, 3));
+  geo.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { ...uniforms, uBurst: { value: 99 }, uOrigin: { value: new THREE.Vector3() } },
+    vertexShader: /* glsl */ `
+      uniform float uBurst; uniform vec3 uOrigin; uniform float uPixelRatio;
+      attribute vec3 aDir; attribute float aSeed;
+      varying float vA; varying float vRot;
+      void main() {
+        float t = uBurst;
+        vec3 p = uOrigin + aDir * t * 0.9 + vec3(0.0, -0.9 * t * t, 0.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = mix(14.0, 26.0, aSeed) * uPixelRatio * (2.0 / max(0.5, -mv.z));
+        vA = (1.0 - smoothstep(0.6, 1.8, t)) * step(t, 1.8);
+        vRot = t * (3.0 + aSeed * 5.0) + aSeed * 6.28;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vA; varying float vRot;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float c = cos(vRot), s = sin(vRot);
+        uv = mat2(c, -s, s, c) * uv;
+        uv.y *= 2.3;
+        float d = length(uv);
+        if (d > 0.5 || vA <= 0.0) discard;
+        gl_FragColor = vec4(mix(vec3(1.0, 0.3, 0.26), vec3(0.6, 0.05, 0.08), d * 1.6), vA * (1.0 - smoothstep(0.3, 0.5, d)));
+      }`,
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  return points;
 }
 
 /* ------------------------------------------------------ petals and ash */
