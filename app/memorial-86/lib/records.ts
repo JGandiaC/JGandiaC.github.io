@@ -114,3 +114,13 @@ export function serialFor(seed: number) {
   const hex = seed.toString(16).toUpperCase().padStart(8, "0");
   return `${hex.slice(0, 2)}-${hex.slice(2, 6)}-${hex.slice(6)}`;
 }
+
+/** Splits a name into at most two lines that fit a tag face. */
+export function layoutName(name: string) {
+  const text = name.toUpperCase().trim() || "—";
+  const max = 13;
+  if (text.length <= max) return [text];
+  const cut = text.lastIndexOf(" ", Math.min(text.length - 1, Math.ceil(text.length / 2) + 4));
+  if (cut > 0) return [text.slice(0, cut), text.slice(cut + 1)];
+  return [text.slice(0, Math.ceil(text.length / 2)), text.slice(Math.ceil(text.length / 2))];
+}

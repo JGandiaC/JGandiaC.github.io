@@ -8,7 +8,7 @@ import { createRng } from "../lib/random";
  * updates a handful of uniforms per frame, whatever the particle count.
  */
 
-export type GLVariant = "hero" | "ambient" | "memorial";
+export type GLVariant = "memorial";
 
 export type MemorialGL = {
   setPointer: (x: number, y: number) => void;
@@ -20,6 +20,19 @@ export type MemorialGL = {
 };
 
 const FOG = new THREE.Color("#140d12");
+
+/** Uniforms shared by every material of a scene: one time value drives all motion. */
+export function createSharedUniforms(): Record<string, THREE.IUniform> {
+  return {
+    uTime: { value: 0 },
+    uWind: { value: 0 },
+    uPixelRatio: { value: 1 },
+    uFogColor: { value: FOG.clone() },
+    uFogNear: { value: 6 },
+    uFogFar: { value: 62 },
+    uLily: { value: 1 },
+  };
+}
 
 /* ------------------------------------------------------------ lily mesh */
 
@@ -89,6 +102,7 @@ const lilyVertex = /* glsl */ `
   uniform float uWind;
   uniform float uFogNear;
   uniform float uFogFar;
+  uniform float uLily;
   attribute float aU;
   attribute float aPart;
   attribute float aPhase;
@@ -99,6 +113,8 @@ const lilyVertex = /* glsl */ `
   void main() {
     vec3 p = position;
     float h = clamp(p.y / ${STEM_H.toFixed(2)}, 0.0, 1.3);
+    p.y *= uLily; // the field grows in and sinks away between sections
+    p.xz *= mix(0.4, 1.0, uLily);
     vec4 world = modelMatrix * instanceMatrix * vec4(p, 1.0);
     float sway = sin(uTime * 1.25 + aPhase + world.x * 0.35 + world.z * 0.22) * 0.07
                + sin(uTime * 0.55 + aPhase * 2.0) * 0.035
@@ -130,7 +146,7 @@ const lilyFragment = /* glsl */ `
   }
 `;
 
-function createLilyField(count: number, uniforms: Record<string, THREE.IUniform>) {
+export function createLilyField(count: number, uniforms: Record<string, THREE.IUniform>) {
   const geo = lilyGeometry();
   const rng = createRng(8686);
   const phases = new Float32Array(count);
@@ -144,7 +160,7 @@ function createLilyField(count: number, uniforms: Record<string, THREE.IUniform>
   const s = new THREE.Vector3();
   const v = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
-    const z = 3 - Math.pow(rng.next(), 1.35) * 70; // denser near the camera
+    const z = 2 - Math.pow(rng.next(), 1.35) * 70; // denser near the camera, behind the tag plane
     const spread = 5 + Math.abs(z) * 0.8;
     v.set(rng.range(-spread, spread), 0, z);
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng.range(0, Math.PI * 2));
@@ -159,7 +175,7 @@ function createLilyField(count: number, uniforms: Record<string, THREE.IUniform>
   return mesh;
 }
 
-function createGround(uniforms: Record<string, THREE.IUniform>) {
+export function createGround(uniforms: Record<string, THREE.IUniform>) {
   const geo = new THREE.PlaneGeometry(220, 90);
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, 0, -40);
@@ -177,10 +193,11 @@ function createGround(uniforms: Record<string, THREE.IUniform>) {
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uFogColor;
+      uniform float uLily;
       varying float vFog;
       void main() {
         vec3 c = mix(vec3(0.03, 0.025, 0.035), uFogColor, vFog);
-        gl_FragColor = vec4(c, 1.0 - smoothstep(0.7, 1.0, vFog));
+        gl_FragColor = vec4(c, (1.0 - smoothstep(0.7, 1.0, vFog)) * uLily);
       }`,
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -242,7 +259,7 @@ const petalFragment = /* glsl */ `
   }
 `;
 
-function createPetals(count: number, ashShare: number, box: THREE.Vector3, center: THREE.Vector3, uniforms: Record<string, THREE.IUniform>) {
+export function createPetals(count: number, ashShare: number, box: THREE.Vector3, center: THREE.Vector3, uniforms: Record<string, THREE.IUniform>) {
   const rng = createRng(1986 + count);
   const seeds = new Float32Array(count * 3);
   const kinds = new Float32Array(count);
@@ -310,7 +327,7 @@ const flyFragment = /* glsl */ `
   }
 `;
 
-function createButterflies(count: number, area: { center: THREE.Vector3; spread: THREE.Vector3 }, uniforms: Record<string, THREE.IUniform>) {
+export function createButterflies(count: number, area: { center: THREE.Vector3; spread: THREE.Vector3 }, uniforms: Record<string, THREE.IUniform>) {
   const rng = createRng(2024 + count);
   const base = new THREE.PlaneGeometry(1, 0.8, 2, 1);
   base.rotateX(-Math.PI / 2);
@@ -354,25 +371,19 @@ function createButterflies(count: number, area: { center: THREE.Vector3; spread:
 
 /* --------------------------------------------------------------- scene */
 
-export function createMemorialGL(canvas: HTMLCanvasElement, variant: GLVariant): MemorialGL {
+export function createMemorialGL(canvas: HTMLCanvasElement, _variant: GLVariant): MemorialGL {
   const small = window.innerWidth < 768;
   const lowPower = (navigator.hardwareConcurrency || 4) <= 4 || small;
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: variant === "hero" && !lowPower, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
-  const maxRatio = variant === "hero" ? Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5) : 1;
+  const maxRatio = lowPower ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   let ratio = maxRatio;
   renderer.setPixelRatio(ratio);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(variant === "hero" ? 40 : 50, 1, 0.1, 120);
-  const uniforms: Record<string, THREE.IUniform> = {
-    uTime: { value: 0 },
-    uWind: { value: 0 },
-    uPixelRatio: { value: ratio },
-    uFogColor: { value: FOG },
-    uFogNear: { value: 6 },
-    uFogFar: { value: 62 },
-  };
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 120);
+  const uniforms = createSharedUniforms();
+  uniforms.uPixelRatio.value = ratio;
 
   const disposables: { dispose: () => void }[] = [];
   const add = (obj: THREE.Mesh | THREE.Points | THREE.InstancedMesh) => {
@@ -380,28 +391,15 @@ export function createMemorialGL(canvas: HTMLCanvasElement, variant: GLVariant):
     disposables.push(obj.geometry, obj.material as THREE.Material);
   };
 
-  const camBase = new THREE.Vector3();
-  const look = new THREE.Vector3();
-  if (variant === "hero") {
-    camBase.set(0, 1.25, 6);
-    look.set(0, 3.9, -20);
-    add(createGround(uniforms));
-    add(createLilyField(small ? 900 : 2200, uniforms));
-    add(createPetals(small ? 90 : 180, 0.35, new THREE.Vector3(16, 8, 10), new THREE.Vector3(0, 3, -2), uniforms));
-    add(createButterflies(small ? 8 : 16, { center: new THREE.Vector3(0, 1.6, -3), spread: new THREE.Vector3(5, 0.8, 4) }, uniforms));
-  } else {
-    camBase.set(0, 0, 8);
-    look.set(0, 0, 0);
-    const petals = variant === "memorial" ? 90 : small ? 50 : 90;
-    add(createPetals(petals, 0.3, new THREE.Vector3(20, 14, 8), new THREE.Vector3(0, 0, 0), uniforms));
-    const flies = variant === "memorial" ? (small ? 14 : 28) : small ? 3 : 6;
-    add(createButterflies(flies, { center: new THREE.Vector3(0, 0, 0), spread: new THREE.Vector3(7, 3.5, 2) }, uniforms));
-  }
+  // Memorial mode: petals and a cloud of silver butterflies in front of the names.
+  const camBase = new THREE.Vector3(0, 0, 8);
+  const look = new THREE.Vector3(0, 0, 0);
+  add(createPetals(90, 0.3, new THREE.Vector3(20, 14, 8), new THREE.Vector3(0, 0, 0), uniforms));
+  add(createButterflies(small ? 14 : 28, { center: new THREE.Vector3(0, 0, 0), spread: new THREE.Vector3(7, 3.5, 2) }, uniforms));
   camera.position.copy(camBase);
   camera.lookAt(look);
 
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  let scroll = 0;
   let raf = 0;
   let running = false;
   let elapsed = 0;
@@ -424,13 +422,8 @@ export function createMemorialGL(canvas: HTMLCanvasElement, variant: GLVariant):
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
     uniforms.uWind.value = pointer.x * 0.6;
-    if (variant === "hero") {
-      camera.position.set(camBase.x + pointer.x * 0.45, camBase.y - pointer.y * 0.18 + scroll * 0.6, camBase.z - scroll * 2.4);
-      camera.lookAt(look.x + pointer.x * 0.8, look.y - scroll * 2, look.z);
-    } else {
-      camera.position.set(pointer.x * 0.6, -pointer.y * 0.4, camBase.z);
-      camera.lookAt(look);
-    }
+    camera.position.set(camBase.x + pointer.x * 0.6, camBase.y - pointer.y * 0.4, camBase.z);
+    camera.lookAt(look);
     renderer.render(scene, camera);
   };
 
@@ -457,8 +450,8 @@ export function createMemorialGL(canvas: HTMLCanvasElement, variant: GLVariant):
       pointer.tx = x;
       pointer.ty = y;
     },
-    setScroll(p) {
-      scroll = p;
+    setScroll() {
+      /* memorial mode has a fixed camera */
     },
     start() {
       if (running) return;

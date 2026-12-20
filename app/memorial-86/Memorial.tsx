@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Emblem, IntroSequence, RollCall, SplitTitle, TitleCard } from "./components/Cinematic";
 import Hero from "./components/Hero";
 import MemorialMode from "./components/MemorialMode";
 import MetalDefs from "./components/MetalDefs";
-import GLScene from "./components/GLScene";
 import { FieldBackdrop } from "./components/Scenery";
 import MusicPlayer from "./components/MusicPlayer";
 import TagField from "./components/TagField";
@@ -18,6 +18,9 @@ import { useMemorialAudio } from "./hooks/useMemorialAudio";
 import { usePointerParallax } from "./hooks/usePointerParallax";
 import type { Fallen, FallenRecord } from "./lib/records";
 import styles from "./memorial.module.css";
+
+// The WebGL stage loads after first paint and never on the server.
+const Stage = dynamic(() => import("./components/Stage"), { ssr: false });
 
 export default function Memorial() {
   const registry = useFallenRegistry();
@@ -34,6 +37,20 @@ export default function Memorial() {
   const forgeRef = useRef<HTMLElement>(null);
   const { scrollYProgress: fieldProgress } = useScroll({ target: fieldRef, offset: ["start end", "end start"] });
   const introDone = useCallback(() => setReady(true), []);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const [lily, setLily] = useState(1);
+
+  // The lily field grows under the hero and the tag field, and sinks away elsewhere.
+  useEffect(() => {
+    const seen = new Map<Element, boolean>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+      setLily(seen.get(heroRef.current!) ? 1 : seen.get(fieldRef.current!) ? 0.8 : 0);
+    });
+    if (heroRef.current) io.observe(heroRef.current);
+    if (fieldRef.current) io.observe(fieldRef.current);
+    return () => io.disconnect();
+  }, []);
 
   const open = registry.records.find((r) => r.id === openId) ?? null;
 
@@ -76,7 +93,9 @@ export default function Memorial() {
         <Link href="/" className={styles.home}>
           ← Inicio
         </Link>
-        <Hero pointer={pointer} onEnter={enter} ready={ready} />
+        <div ref={heroRef}>
+          <Hero pointer={pointer} onEnter={enter} ready={ready} />
+        </div>
 
         <main className={styles.main}>
           <RollCall records={registry.records} />
@@ -132,7 +151,7 @@ export default function Memorial() {
         <MusicPlayer audio={audio} />
       </div>
 
-      <GLScene variant="ambient" className={styles.globalPetals} pointer={pointer} active={!mode} />
+      <Stage className={styles.stage} records={registry.records} lily={lily} active={!mode} pointer={pointer} />
       <div className={styles.grain} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />
 

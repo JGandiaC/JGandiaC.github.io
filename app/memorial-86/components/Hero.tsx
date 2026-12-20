@@ -5,8 +5,7 @@ import { type ReactNode, useRef } from "react";
 import type { Pointer } from "../hooks/usePointerParallax";
 import styles from "../memorial.module.css";
 import { Emblem } from "./Cinematic";
-import GLScene from "./GLScene";
-import { LilyField, Sky } from "./Landscape";
+import { Sky } from "./Landscape";
 import { CloudBank, LegionEyes, RuinedCity, Walker } from "./Scenery";
 
 function Layer(props: { depth: number; pointer: Pointer; progress: MotionValue<number>; className?: string; children: ReactNode }) {
@@ -65,13 +64,6 @@ export default function Hero({ pointer, onEnter, ready }: Props) {
         <Layer depth={0.38} pointer={pointer} progress={scrollYProgress}>
           <div className={`${styles.fog} ${styles.fogBack}`} />
         </Layer>
-        <GLScene
-          variant="hero"
-          className={styles.glHero}
-          pointer={pointer}
-          progress={scrollYProgress}
-          fallback={<LilyField className={styles.fill} />}
-        />
         <div className={`${styles.fog} ${styles.fogFront}`} aria-hidden="true" />
         <motion.div className={styles.heroVeil} style={{ opacity: veil }} aria-hidden="true" />
       </div>

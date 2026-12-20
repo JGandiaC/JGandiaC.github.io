@@ -1,7 +1,7 @@
 "use client";
 
 import { type MotionValue, useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 export type Pointer = {
   /** -1 (left) … 1 (right), spring-smoothed. */
@@ -39,5 +39,6 @@ export function usePointerParallax(): Pointer {
     return () => window.removeEventListener("pointermove", onMove);
   }, [reduce, rawX, rawY, clientX, clientY]);
 
-  return { x, y, clientX, clientY };
+  // Stable identity: consumers (WebGL stage, layers) subscribe once, never on every render.
+  return useMemo(() => ({ x, y, clientX, clientY }), [x, y, clientX, clientY]);
 }

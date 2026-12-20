@@ -37,7 +37,10 @@ export function useMemorialAudio() {
   const [tracks, setTracks] = useState<Track[]>(() => DEFAULT_TRACKS.map((t) => ({ ...t })));
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
+  // Playback time is published to subscribers only (the player), not as state here:
+  // updating it would re-render the whole memorial four times a second.
+  const timeListeners = useRef(new Set<() => void>());
+  const timeSnapshot = useRef(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(0.6);
   const [failed, setFailed] = useState<Record<string, true>>({});
@@ -105,7 +108,10 @@ export function useMemorialAudio() {
     a.preload = "metadata";
     audioRef.current = a;
 
-    const onTime = () => setCurrentTime(a.currentTime);
+    const onTime = () => {
+      timeSnapshot.current = a.currentTime;
+      timeListeners.current.forEach((l) => l());
+    };
     const onMeta = () => setDuration(Number.isFinite(a.duration) ? a.duration : 0);
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
@@ -151,7 +157,8 @@ export function useMemorialAudio() {
     const a = audioRef.current;
     if (!a || !src || a.src.endsWith(src)) return;
     a.src = src;
-    setCurrentTime(0);
+    timeSnapshot.current = 0;
+    timeListeners.current.forEach((l) => l());
     setDuration(0);
     if (wantPlayRef.current) startPlayback();
   }, [src, startPlayback]);
@@ -232,13 +239,22 @@ export function useMemorialAudio() {
 
   /** Read on demand by the memorial timeline, so it never re-renders per frame. */
   const getTime = useCallback(() => audioRef.current?.currentTime ?? 0, []);
+  /** Last time reported by the element: a stable snapshot for useSyncExternalStore. */
+  const getTimeSnapshot = useCallback(() => timeSnapshot.current, []);
+  const subscribeTime = useCallback((listener: () => void) => {
+    timeListeners.current.add(listener);
+    return () => {
+      timeListeners.current.delete(listener);
+    };
+  }, []);
 
   return {
     tracks,
     index,
     track: tracks[index],
     playing,
-    currentTime,
+    subscribeTime,
+    getTimeSnapshot,
     duration,
     volume,
     failed,

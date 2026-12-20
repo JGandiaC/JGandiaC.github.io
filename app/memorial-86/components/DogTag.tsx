@@ -2,7 +2,7 @@
 
 import { type MotionValue, motion, useReducedMotion } from "motion/react";
 import { memo, useMemo } from "react";
-import { formatDay, serialFor } from "../lib/records";
+import { formatDay, layoutName, serialFor } from "../lib/records";
 import { createRng, hashString } from "../lib/random";
 import { generateSignature } from "../lib/signature";
 import { TAG } from "./MetalDefs";
@@ -25,16 +25,6 @@ type Props = {
 
 const MONO = "var(--m86-mono), ui-monospace, monospace";
 const CHAR_W = 0.6; // advance of a monospace glyph, in em
-
-/** Splits a name into at most two lines that fit the tag. */
-function layoutName(name: string) {
-  const text = name.toUpperCase().trim() || "—";
-  const max = 13;
-  if (text.length <= max) return [text];
-  const cut = text.lastIndexOf(" ", Math.min(text.length - 1, Math.ceil(text.length / 2) + 4));
-  if (cut > 0) return [text.slice(0, cut), text.slice(cut + 1)];
-  return [text.slice(0, Math.ceil(text.length / 2)), text.slice(Math.ceil(text.length / 2))];
-}
 
 function EngravedLine(props: { text: string; y: number; size: number; delay: number; mode: Engrave; spacing?: number }) {
   const { text, y, size, delay, mode, spacing = 0 } = props;
