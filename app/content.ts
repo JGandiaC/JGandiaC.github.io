@@ -194,3 +194,100 @@ export const principles = [
   { title: "Lo que se repite, se automatiza", text: "Scripts, pipelines y despliegues reproducibles en lugar de pasos manuales." },
   { title: "Software que se usa", text: "Herramientas pensadas para el día a día del equipo: rápidas, accesibles y en su idioma." },
 ];
+
+/* ------------------------------------------------ generative AI explainer */
+
+export type GenStage = "tokens" | "embed" | "attention" | "layers" | "probs" | "loop";
+
+export const genSteps: { id: GenStage; title: string; detail: string }[] = [
+  { id: "tokens", title: "Tokens", detail: "El texto se parte en trozos pequeños, los tokens: palabras, sílabas o signos. El modelo nunca ve letras, ve números de un vocabulario de decenas de miles de piezas." },
+  { id: "embed", title: "Embeddings", detail: "Cada token se convierte en un vector de miles de números. Palabras con significado parecido quedan cerca en ese espacio: «riesgo» y «amenaza» son vecinas." },
+  { id: "attention", title: "Atención", detail: "Cada token mira a todos los demás y decide cuáles importan para entenderlo. Así «sus» sabe que se refiere a «usuarios» aunque estén lejos en la frase." },
+  { id: "layers", title: "Capas", detail: "Decenas de capas repiten atención y transformación. Las primeras captan gramática; las últimas, intención, tono y conocimiento." },
+  { id: "probs", title: "Probabilidades", detail: "La última capa puntúa cada token posible del vocabulario. No hay una respuesta guardada: hay una distribución de qué es probable que venga después." },
+  { id: "loop", title: "Uno a uno", detail: "Se elige un token, se añade al texto y todo vuelve a empezar. Una respuesta larga son cientos de vueltas por esta red, una por token." },
+];
+
+export type UseCase = {
+  id: string;
+  title: string;
+  tone: "cyan" | "violet" | "pink";
+  /** What NexIA adds around the model in this case. */
+  around: string;
+  extra: { label: string; side: "in" | "out" };
+  prompt: string[];
+  next: { token: string; p: number }[];
+};
+
+export const nexiaUses: UseCase[] = [
+  {
+    id: "draft",
+    title: "Redacción de hallazgos",
+    tone: "violet",
+    around: "NexIA añade al prompt la normativa aplicable y el formato del informe, y revisa la salida antes de devolverla. El auditor acepta o descarta cada cambio.",
+    extra: { label: "Normativa", side: "in" },
+    prompt: ["3", " usuarios", " admin", " sin", " revisión"],
+    next: [
+      { token: "Deficiencia", p: 0.62 },
+      { token: "Riesgo", p: 0.21 },
+      { token: "Hallazgo", p: 0.11 },
+      { token: "Se", p: 0.06 },
+    ],
+  },
+  {
+    id: "rag",
+    title: "RAG con citas",
+    tone: "cyan",
+    around: "Antes de llamar al modelo, NexIA busca los fragmentos relevantes en los almacenes vectoriales y los inyecta como contexto. Cada cita [N] de la respuesta se comprueba contra su fuente.",
+    extra: { label: "Documentos", side: "in" },
+    prompt: ["¿", "Qué", " exige", " la", " guía", " SSH", "?"],
+    next: [
+      { token: "Deshabilitar", p: 0.48 },
+      { token: "La", p: 0.27 },
+      { token: "Según", p: 0.17 },
+      { token: "Root", p: 0.08 },
+    ],
+  },
+  {
+    id: "agents",
+    title: "Agentes de auditoría",
+    tone: "pink",
+    around: "El modelo no calcula cifras: decide qué herramienta llamar. NexIA traza cada llamada, aplica el presupuesto del usuario y el resultado vuelve como contexto verificable.",
+    extra: { label: "Herramientas", side: "out" },
+    prompt: ["Revisa", " riesgos", " de", " la", " sociedad", " 12"],
+    next: [
+      { token: "llamar:riesgos", p: 0.71 },
+      { token: "llamar:finanzas", p: 0.16 },
+      { token: "La", p: 0.09 },
+      { token: "No", p: 0.04 },
+    ],
+  },
+  {
+    id: "voice",
+    title: "Voz en tiempo real",
+    tone: "cyan",
+    around: "El audio se transcribe, el texto pasa por el modelo y la respuesta se revisa antes de sintetizarla: lo que no se puede leer no se dice.",
+    extra: { label: "Voz", side: "out" },
+    prompt: ["Abre", " el", " informe", " de", " marzo"],
+    next: [
+      { token: "Abriendo", p: 0.66 },
+      { token: "Vale", p: 0.18 },
+      { token: "¿", p: 0.1 },
+      { token: "El", p: 0.06 },
+    ],
+  },
+  {
+    id: "validate",
+    title: "Validación de hallazgos",
+    tone: "violet",
+    around: "Un hallazgo técnico se contrasta con la guía oficial de bastionado. Si la respuesta no es concluyente, NexIA enruta a otro proveedor para una segunda opinión.",
+    extra: { label: "2.ª opinión", side: "out" },
+    prompt: ["PermitRootLogin", " yes", " en", " AIX"],
+    next: [
+      { token: "Incumple", p: 0.58 },
+      { token: "Falso", p: 0.24 },
+      { token: "Depende", p: 0.13 },
+      { token: "Cumple", p: 0.05 },
+    ],
+  },
+];

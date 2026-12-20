@@ -424,7 +424,10 @@ function Scene({ records, flowers, lily, field, fieldProgress, pointer, reduce }
     while (offerings.length) {
       const id = offerings.shift()!;
       const rig = rigs.current.get(id);
-      if (!rig) continue;
+      if (!rig) {
+        fallingFlowers.set(id, Math.max(0, (fallingFlowers.get(id) ?? 1) - 1));
+        continue;
+      }
       const inFlight = falls.current.filter((f) => f.id === id).length;
       const count = (planted.current.get(id) ?? 0) + inFlight + 1;
       const spot = plantedFor(Math.min(count, MAX_LAID), rig.index).pop() ?? { x: rig.x, z: WIRE_Z + 0.25 };

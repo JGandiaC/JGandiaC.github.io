@@ -482,8 +482,9 @@
   padding-top: clamp(4.5rem, 9vh, 6rem);
   pointer-events: none;
 }
-.wireSection .fieldContent button,
-.wireSection .fieldContent a {
+.wireSection .sectionHead button,
+.wireSection .sectionHead a,
+.wireSection .notice {
   pointer-events: auto;
 }
 .wireSection .sectionHead {
