@@ -1,11 +1,14 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
+import AshCanvas from "./components/AshCanvas";
+import { Emblem, IntroSequence, RollCall, SplitTitle, TitleCard } from "./components/Cinematic";
 import Hero from "./components/Hero";
 import MemorialMode from "./components/MemorialMode";
 import MetalDefs from "./components/MetalDefs";
+import { FieldBackdrop } from "./components/Mourning";
 import MusicPlayer from "./components/MusicPlayer";
 import TagField from "./components/TagField";
 import TagForm from "./components/TagForm";
@@ -26,8 +29,11 @@ export default function Memorial() {
   const [editing, setEditing] = useState<Fallen | null>(null);
   const [mode, setMode] = useState(false);
   const [curtain, setCurtain] = useState(false);
+  const [ready, setReady] = useState(false);
   const fieldRef = useRef<HTMLElement>(null);
   const forgeRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: fieldProgress } = useScroll({ target: fieldRef, offset: ["start end", "end start"] });
+  const introDone = useCallback(() => setReady(true), []);
 
   const open = registry.records.find((r) => r.id === openId) ?? null;
 
@@ -64,36 +70,41 @@ export default function Memorial() {
   return (
     <div className={styles.root} data-mode={mode ? "memorial" : undefined}>
       <MetalDefs />
+      <IntroSequence onDone={introDone} />
 
       <div inert={mode || undefined}>
         <Link href="/" className={styles.home}>
           ← Inicio
         </Link>
-        <Hero pointer={pointer} onEnter={enter} />
+        <Hero pointer={pointer} onEnter={enter} ready={ready} />
 
         <main className={styles.main}>
-          <section ref={fieldRef} className={styles.section} aria-labelledby="m86-field-title">
-            <div className={styles.sectionHead}>
-              <p className={styles.kicker}>Campo de chapas</p>
-              <h2 id="m86-field-title" className={styles.sectionTitle}>
-                Los que no volvieron
-              </h2>
-              <p className={styles.lede}>
-                Cada chapa guarda un nombre, una fecha y una firma que nadie más tiene. Acércate. Tócalas. Ábrelas.
-              </p>
-              <button type="button" className={`${styles.btnGhost} ${styles.secondary}`} onClick={() => setMode(true)}>
-                Activar modo memorial
-              </button>
+          <RollCall records={registry.records} />
+          <TitleCard numeral="I" title="Lista de caídos" caption="Ninguno de estos nombres aparece en los partes oficiales." />
+
+          <section ref={fieldRef} className={styles.fieldSection} aria-labelledby="m86-field-title">
+            <FieldBackdrop progress={fieldProgress} pointer={pointer} />
+            <div className={`${styles.section} ${styles.fieldContent}`}>
+              <div className={styles.sectionHead}>
+                <p className={styles.kicker}>Campo de chapas</p>
+                <SplitTitle id="m86-field-title" className={styles.sectionTitle} text="Los que no volvieron" />
+                <p className={styles.lede}>
+                  Cada chapa guarda un nombre, una fecha y una firma que nadie más tiene. Acércate. Tócalas. Ábrelas.
+                </p>
+                <button type="button" className={`${styles.btnGhost} ${styles.secondary}`} onClick={() => setMode(true)}>
+                  Activar modo memorial
+                </button>
+              </div>
+              <TagField records={registry.records} flowers={registry.flowers} pointer={pointer} status={registry.status} onOpen={setOpenId} />
             </div>
-            <TagField records={registry.records} flowers={registry.flowers} pointer={pointer} status={registry.status} onOpen={setOpenId} />
           </section>
+
+          <TitleCard numeral="II" title="La forja" caption="Un nombre grabado en metal no se borra." />
 
           <section ref={forgeRef} className={`${styles.section} ${styles.secondary}`} aria-labelledby="m86-forge-title">
             <div className={styles.sectionHead}>
               <p className={styles.kicker}>Forja</p>
-              <h2 id="m86-forge-title" className={styles.sectionTitle}>
-                Inscribir un nombre
-              </h2>
+              <SplitTitle id="m86-forge-title" className={styles.sectionTitle} text="Inscribir un nombre" />
               <p className={styles.lede}>
                 Graba la chapa de alguien a quien quieras recordar. Se guarda en este navegador; puedes exportarla y llevarla contigo.
               </p>
@@ -110,6 +121,7 @@ export default function Memorial() {
           </section>
 
           <footer className={styles.footer}>
+            <Emblem className={styles.footerEmblem} />
             <p>
               Memorial no oficial inspirado en <cite>86 — Eighty-Six</cite>. Los registros marcados como ejemplo son ficticios.
             </p>
@@ -119,6 +131,10 @@ export default function Memorial() {
 
         <MusicPlayer audio={audio} />
       </div>
+
+      <AshCanvas className={styles.globalPetals} pointerX={pointer.x} petals={0.75} density={0.28} />
+      <div className={styles.grain} aria-hidden="true" />
+      <div className={styles.vignette} aria-hidden="true" />
 
       <TagModal
         record={open}
