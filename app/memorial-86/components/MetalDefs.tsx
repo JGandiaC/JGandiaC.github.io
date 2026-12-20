@@ -1,5 +1,4 @@
 import { createRng } from "../lib/random";
-import { LilyHead } from "./Landscape";
 
 /** Tag outline in every DogTag's own coordinate space (viewBox width 120). */
 export const TAG = { x: 10, y: 36, w: 100, h: 156, r: 17, holeX: 60, holeY: 53, holeR: 5.5 } as const;
@@ -106,15 +105,6 @@ export default function MetalDefs() {
         </radialGradient>
 
 
-        <radialGradient id="m86-lily-glow">
-          <stop offset="0" stopColor="#dc2626" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#dc2626" stopOpacity="0" />
-        </radialGradient>
-        {[0, 1, 2, 3].map((v) => (
-          <g id={`m86-lily-${v}`} key={v}>
-            <LilyHead seed={v * 977 + 3} />
-          </g>
-        ))}
         <radialGradient id="m86-sun-glow">
           <stop offset="0" stopColor="#ef4444" stopOpacity="0.55" />
           <stop offset="0.3" stopColor="#991b1b" stopOpacity="0.25" />

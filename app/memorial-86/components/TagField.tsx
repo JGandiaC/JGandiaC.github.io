@@ -1,7 +1,8 @@
 "use client";
 
 import { animate, type MotionValue, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "motion/react";
-import { memo, useRef } from "react";
+import { memo, useCallback, useSyncExternalStore } from "react";
+import { pushTag, stageReady, tagAnchors } from "../gl/tagBus";
 import { createRng } from "../lib/random";
 import type { Fallen } from "../lib/records";
 import styles from "../memorial.module.css";
@@ -11,72 +12,86 @@ type TagProps = {
   record: Fallen;
   flowers: number;
   order: number;
-  progress: MotionValue<number>;
+  in3d: boolean;
   wind: MotionValue<number>;
   onOpen: (id: string) => void;
 };
 
-const HangingTag = memo(function HangingTag({ record, flowers, order, progress, wind, onOpen }: TagProps) {
+/**
+ * One cell of the grid. With WebGL the button is an invisible anchor the 3D tag is drawn over
+ * (it still owns focus, hover and click); without it, the SVG tag swings here instead.
+ */
+const HangingTag = memo(function HangingTag({ record, flowers, order, in3d, wind, onOpen }: TagProps) {
   const reduce = useReducedMotion();
-  const cellRef = useRef<HTMLLIElement>(null);
   const rotate = useMotionValue(0);
+  const sheenX = useMotionValue(-60);
 
   const rng = createRng(record.seed ^ 0x9e3779b9);
   const depth = rng.int(0, 2);
   const chain = Math.round(rng.range(30, 120));
-  const jitter = rng.range(-5, 5);
   const swayDur = rng.range(5.5, 9);
   const swayDelay = rng.range(-9, 0);
   const gust = rng.range(0.6, 1.35);
-  const plateCode = `M1A4 · ${String(rng.int(1, 999)).padStart(3, "0")}`;
-
-  // Reflection band follows the cursor, but only across the hovered tag: no work for the others.
-  const sheenX = useMotionValue(-60);
-  const moveSheen = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    sheenX.set(-60 + ((e.clientX - r.left) / r.width) * 190);
-  };
   const windRotate = useTransform(wind, (w) => w * gust);
-  const y = useTransform(progress, [0, 1], reduce ? [0, 0] : [depth * 36, -depth * 36]);
 
-  // Damped pendulum: the cursor gives the tag a push, the spring lets it settle.
+  const anchor = useCallback(
+    (el: HTMLButtonElement | null) => {
+      if (el) tagAnchors.set(record.id, el);
+      else tagAnchors.delete(record.id);
+    },
+    [record.id],
+  );
+
   const push = (velocity: number) => {
     if (reduce) return;
-    animate(rotate, 0, { type: "spring", velocity: Math.max(-90, Math.min(90, velocity)), stiffness: 26, damping: 2.6, mass: 1 });
+    if (in3d) pushTag(record.id, velocity / 22);
+    else animate(rotate, 0, { type: "spring", velocity: Math.max(-90, Math.min(90, velocity)), stiffness: 26, damping: 2.6, mass: 1 });
   };
+
+  const button = (
+    <motion.button
+      ref={anchor}
+      type="button"
+      className={in3d ? styles.tagAnchor : styles.tagButton}
+      style={in3d ? { aspectRatio: `120 / ${200 + chain}` } : { rotate }}
+      onPointerEnter={(e) => push(e.movementX * 9 || (e.nativeEvent.offsetX < e.currentTarget.clientWidth / 2 ? 30 : -30))}
+      onPointerMove={
+        in3d
+          ? undefined
+          : (e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              sheenX.set(-60 + ((e.clientX - r.left) / r.width) * 190);
+            }
+      }
+      onPointerLeave={in3d ? undefined : () => animate(sheenX, -60, { duration: 0.6 })}
+      onFocus={() => push(24)}
+      onClick={() => onOpen(record.id)}
+      aria-label={`Abrir la chapa de ${record.name}${record.example ? " (ejemplo)" : ""}`}
+    >
+      {!in3d && <DogTag name={record.name} date={record.date} seed={record.seed} chain={chain} sheenX={sheenX} engrave="view" />}
+    </motion.button>
+  );
 
   return (
     <motion.li
-      ref={cellRef}
       className={styles.cell}
-      data-depth={depth}
+      data-depth={in3d ? undefined : depth}
       initial={reduce ? false : { opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 1.1, delay: (order % 6) * 0.08, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className={styles.plate} aria-hidden="true">
-        <span className={styles.nail} />
-        <span className={styles.plateStencil}>{plateCode}</span>
-      </div>
-      <motion.div className={styles.depthWrap} style={{ y, x: jitter }}>
-        <motion.div className={styles.windWrap} style={{ rotate: windRotate }}>
-          <div className={styles.sway} style={{ animationDuration: `${swayDur.toFixed(1)}s`, animationDelay: `${swayDelay.toFixed(1)}s` }}>
-            <motion.button
-              type="button"
-              className={styles.tagButton}
-              style={{ rotate }}
-              onPointerEnter={(e) => push(e.movementX * 9 || (e.nativeEvent.offsetX < 60 ? 30 : -30))}
-              onPointerMove={moveSheen}
-              onPointerLeave={() => animate(sheenX, -60, { duration: 0.6 })}
-              onFocus={() => push(24)}
-              onClick={() => onOpen(record.id)}
-              aria-label={`Abrir la chapa de ${record.name}${record.example ? " (ejemplo)" : ""}`}
-            >
-              <DogTag name={record.name} date={record.date} seed={record.seed} chain={chain} sheenX={sheenX} engrave="view" />
-            </motion.button>
-          </div>
-        </motion.div>
+      <span className={styles.nail} aria-hidden="true" />
+      <div className={styles.depthWrap}>
+        {in3d ? (
+          button
+        ) : (
+          <motion.div className={styles.windWrap} style={{ rotate: windRotate }}>
+            <div className={styles.sway} style={{ animationDuration: `${swayDur.toFixed(1)}s`, animationDelay: `${swayDelay.toFixed(1)}s` }}>
+              {button}
+            </div>
+          </motion.div>
+        )}
         <div className={styles.tagMeta}>
           {record.example && <span className={styles.badge}>Ejemplo</span>}
           {record.origin === "personal" && <span className={`${styles.badge} ${styles.badgePersonal}`}>Personal</span>}
@@ -86,7 +101,7 @@ const HangingTag = memo(function HangingTag({ record, flowers, order, progress, 
             </span>
           )}
         </div>
-      </motion.div>
+      </div>
     </motion.li>
   );
 });
@@ -99,17 +114,16 @@ type FieldProps = {
 };
 
 export default function TagField({ records, flowers, status, onOpen }: FieldProps) {
-  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  // Scrolling is the wind: fast scrolls swing every tag, then the springs settle them.
+  const in3d = useSyncExternalStore(stageReady.subscribe, stageReady.get, () => false);
+  // SVG fallback only: scrolling is the wind (the 3D stage computes its own).
   const { scrollY } = useScroll();
   const velocity = useVelocity(scrollY);
-  const gustTarget = useTransform(velocity, [-3000, 0, 3000], reduce ? [0, 0, 0] : [9, 0, -9]);
+  const gustTarget = useTransform(velocity, [-3000, 0, 3000], reduce || in3d ? [0, 0, 0] : [9, 0, -9]);
   const wind = useSpring(gustTarget, { stiffness: 38, damping: 5, mass: 1.2 });
 
   return (
-    <div ref={ref}>
+    <div>
       {status === "error" && (
         <p className={styles.notice} role="status">
           No se pudo cargar el registro oficial. Se muestran solo los registros personales.
@@ -122,15 +136,7 @@ export default function TagField({ records, flowers, status, onOpen }: FieldProp
       ) : (
         <ul className={styles.field} aria-label="Chapas de los caídos">
           {records.map((r, i) => (
-            <HangingTag
-              key={r.id}
-              record={r}
-              flowers={flowers[r.id] ?? 0}
-              order={i}
-              progress={scrollYProgress}
-              wind={wind}
-              onOpen={onOpen}
-            />
+            <HangingTag key={r.id} record={r} flowers={flowers[r.id] ?? 0} order={i} in3d={in3d} wind={wind} onOpen={onOpen} />
           ))}
         </ul>
       )}

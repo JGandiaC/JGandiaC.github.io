@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type CSSProperties, useId, useRef, useState } from "react";
+import { type CSSProperties, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { MemorialAudio } from "../hooks/useMemorialAudio";
 import styles from "../memorial.module.css";
 
@@ -18,7 +18,8 @@ export default function MusicPlayer({ audio, compact = false }: { audio: Memoria
   const fileRef = useRef<HTMLInputElement>(null);
   const uid = useId();
   const panelId = `${uid}-panel`;
-  const { track, playing, currentTime, duration, volume, tracks, index, failed, message } = audio;
+  const { track, playing, duration, volume, tracks, index, failed, message } = audio;
+  const currentTime = useSyncExternalStore(audio.subscribeTime, audio.getTimeSnapshot, () => 0);
 
   return (
     <aside className={styles.player} aria-label="Reproductor musical">

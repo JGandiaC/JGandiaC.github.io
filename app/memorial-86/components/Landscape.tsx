@@ -67,42 +67,6 @@ export function LilyHead({ seed }: { seed: number }) {
   );
 }
 
-const lilyRng = createRng(8686);
-const LILIES = Array.from({ length: 30 }, (_, i) => {
-  const x = (i / 30) * 1440 + lilyRng.range(-20, 26);
-  // follow the near hill line roughly
-  const ground = 690 - Math.sin((x / 1440) * Math.PI * 2.2) * 14 + lilyRng.range(10, 150);
-  const scale = 0.55 + ((ground - 680) / 170) * 1.1;
-  return {
-    x,
-    ground,
-    stem: lilyRng.range(44, 92) * scale,
-    bend: lilyRng.range(-9, 9),
-    scale,
-    variant: i % 4,
-  };
-}).sort((a, b) => a.ground - b.ground);
-
-export function LilyField({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <path d="M0 700 C180 660 320 652 520 676 C700 698 820 664 1000 656 C1180 648 1320 684 1440 676 L1440 900 L0 900Z" fill="#0a0d12" />
-      {LILIES.map((l, i) => (
-        <g key={i}>
-          <ellipse cx={l.x + l.bend} cy={l.ground - l.stem} rx={30 * l.scale} ry={24 * l.scale} fill="url(#m86-lily-glow)" />
-          <path
-            d={`M${l.x.toFixed(1)} ${l.ground.toFixed(1)} Q${(l.x + l.bend * 0.2).toFixed(1)} ${(l.ground - l.stem * 0.6).toFixed(1)} ${(l.x + l.bend).toFixed(1)} ${(l.ground - l.stem).toFixed(1)}`}
-            stroke="#1f3a2a"
-            strokeWidth={1.4 * l.scale}
-            fill="none"
-          />
-          <use href={`#m86-lily-${l.variant}`} transform={`translate(${(l.x + l.bend).toFixed(1)} ${(l.ground - l.stem).toFixed(1)}) scale(${l.scale.toFixed(2)})`} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 /** A single lily, for the flower offering. */
 export function LilyGlyph({ className }: { className?: string }) {
   return (

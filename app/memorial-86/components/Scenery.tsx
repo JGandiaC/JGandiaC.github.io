@@ -4,7 +4,7 @@ import { type MotionValue, motion, useReducedMotion, useTransform } from "motion
 import type { ReactNode } from "react";
 import { createRng } from "../lib/random";
 import styles from "../memorial.module.css";
-import { LilyField, Sky } from "./Landscape";
+import { Sky } from "./Landscape";
 
 /*
  * Battlefield of the 86th Sector: a ruined republic city at dusk, four-legged walkers
@@ -205,7 +205,7 @@ function Plane(props: { progress: MotionValue<number>; depth: number; children: 
   );
 }
 
-/** Sticky dusk over the ruins, behind the armour fragments. */
+/** Sticky dusk over the ruins; the lilies and tags are drawn above it by the WebGL stage. */
 export function FieldBackdrop({ progress }: { progress: MotionValue<number> }) {
   return (
     <div className={styles.backdrop} aria-hidden="true">
@@ -228,9 +228,6 @@ export function FieldBackdrop({ progress }: { progress: MotionValue<number> }) {
       <Plane progress={progress} depth={0.55}>
         <RuinedCity row="near" className={styles.fill} />
         <LegionEyes />
-      </Plane>
-      <Plane progress={progress} depth={0.85} className={styles.backdropLilies}>
-        <LilyField className={styles.fill} />
       </Plane>
       <div className={styles.backdropShade} />
     </div>
