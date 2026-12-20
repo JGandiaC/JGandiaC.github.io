@@ -1,10 +1,7 @@
 "use client";
 
-import { type MotionValue, motion, useReducedMotion, useTransform } from "motion/react";
-import type { ReactNode } from "react";
 import { createRng } from "../lib/random";
 import styles from "../memorial.module.css";
-import { Sky } from "./Landscape";
 
 /*
  * Battlefield of the 86th Sector: a ruined republic city at dusk, four-legged walkers
@@ -180,56 +177,6 @@ export function CloudBank() {
         <CloudTile />
         <CloudTile />
       </div>
-    </div>
-  );
-}
-
-export function DuskSun({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox={VB} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <circle cx="980" cy="600" r="420" fill="url(#m86-sun-glow)" />
-      <circle cx="980" cy="600" r="120" fill="#b91c1c" opacity="0.7" />
-    </svg>
-  );
-}
-
-/* ------------------------------------------------------- field backdrop */
-
-function Plane(props: { progress: MotionValue<number>; depth: number; children: ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
-  const y = useTransform(props.progress, [0, 1], reduce ? [0, 0] : [props.depth * 90, -props.depth * 90]);
-  return (
-    <motion.div className={`${styles.layer} ${props.className ?? ""}`} style={{ y }} aria-hidden="true">
-      {props.children}
-    </motion.div>
-  );
-}
-
-/** Sticky dusk over the ruins; the lilies and tags are drawn above it by the WebGL stage. */
-export function FieldBackdrop({ progress }: { progress: MotionValue<number> }) {
-  return (
-    <div className={styles.backdrop} aria-hidden="true">
-      <div className={styles.dusk} />
-      <Plane progress={progress} depth={0.06}>
-        <Sky className={styles.fill} />
-        <DuskSun className={styles.fill} />
-      </Plane>
-      <CloudBank />
-      <Plane progress={progress} depth={0.3}>
-        <RuinedCity row="far" className={styles.fill} />
-        <div className={`${styles.walker} ${styles.walkerFar}`}>
-          <Walker className={styles.walkerSvg} />
-        </div>
-        <div className={`${styles.walker} ${styles.walkerFar2}`}>
-          <Walker className={styles.walkerSvg} />
-        </div>
-      </Plane>
-      <div className={`${styles.fog} ${styles.fogBack}`} />
-      <Plane progress={progress} depth={0.55}>
-        <RuinedCity row="near" className={styles.fill} />
-        <LegionEyes />
-      </Plane>
-      <div className={styles.backdropShade} />
     </div>
   );
 }

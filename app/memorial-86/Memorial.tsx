@@ -3,16 +3,16 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Emblem, IntroSequence, RollCall, SplitTitle, TitleCard } from "./components/Cinematic";
 import Hero from "./components/Hero";
 import MemorialMode from "./components/MemorialMode";
 import MetalDefs from "./components/MetalDefs";
-import { FieldBackdrop } from "./components/Scenery";
 import MusicPlayer from "./components/MusicPlayer";
 import TagField from "./components/TagField";
 import TagForm from "./components/TagForm";
 import TagModal from "./components/TagModal";
+import { stageReady } from "./gl/tagBus";
 import { useFallenRegistry } from "./hooks/useFallenRegistry";
 import { useMemorialAudio } from "./hooks/useMemorialAudio";
 import { usePointerParallax } from "./hooks/usePointerParallax";
@@ -35,7 +35,10 @@ export default function Memorial() {
   const [ready, setReady] = useState(false);
   const fieldRef = useRef<HTMLElement>(null);
   const forgeRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: fieldProgress } = useScroll({ target: fieldRef, offset: ["start end", "end start"] });
+  // Pinned tag field: scrolling through it walks the camera along the wire.
+  const { scrollYProgress: fieldProgress } = useScroll({ target: fieldRef, offset: ["start start", "end end"] });
+  const in3d = useSyncExternalStore(stageReady.subscribe, stageReady.get, () => false);
+  const [field, setField] = useState(0);
   const introDone = useCallback(() => setReady(true), []);
   const heroRef = useRef<HTMLDivElement>(null);
   const [lily, setLily] = useState(1);
@@ -49,7 +52,13 @@ export default function Memorial() {
     });
     if (heroRef.current) io.observe(heroRef.current);
     if (fieldRef.current) io.observe(fieldRef.current);
-    return () => io.disconnect();
+    // The camera comes down to the wire once the tag field fills most of the screen.
+    const near = new IntersectionObserver(([e]) => setField(e.isIntersecting ? 1 : 0), { rootMargin: "-45% 0px -45% 0px" });
+    if (fieldRef.current) near.observe(fieldRef.current);
+    return () => {
+      io.disconnect();
+      near.disconnect();
+    };
   }, []);
 
   const open = registry.records.find((r) => r.id === openId) ?? null;
@@ -101,20 +110,27 @@ export default function Memorial() {
           <RollCall records={registry.records} />
           <TitleCard numeral="I" title="Lista de caídos" caption="Ninguno de estos nombres aparece en los partes oficiales." />
 
-          <section ref={fieldRef} className={styles.fieldSection} aria-labelledby="m86-field-title">
-            <FieldBackdrop progress={fieldProgress} />
+          <section
+            ref={fieldRef}
+            id="m86-field"
+            className={in3d ? styles.wireSection : styles.fieldSection}
+            style={in3d ? ({ "--wire-len": Math.max(1, registry.records.length) } as CSSProperties) : undefined}
+            aria-labelledby="m86-field-title"
+          >
             <div className={`${styles.section} ${styles.fieldContent}`}>
               <div className={styles.sectionHead}>
                 <p className={styles.kicker}>Campo de chapas</p>
                 <SplitTitle id="m86-field-title" className={styles.sectionTitle} text="Los que no volvieron" />
                 <p className={styles.lede}>
-                  Cada chapa guarda un nombre, una fecha y una firma que nadie más tiene. Acércate. Tócalas. Ábrelas.
+                  {in3d
+                    ? "Cuelgan del alambre, sobre los lirios, donde cayeron. Baja para recorrerlo. Abre una chapa y deja una flor a sus pies."
+                    : "Cada chapa guarda un nombre, una fecha y una firma que nadie más tiene. Acércate. Tócalas. Ábrelas."}
                 </p>
                 <button type="button" className={`${styles.btnGhost} ${styles.secondary}`} onClick={() => setMode(true)}>
                   Activar modo memorial
                 </button>
               </div>
-              <TagField records={registry.records} flowers={registry.flowers} status={registry.status} onOpen={setOpenId} />
+              <TagField records={registry.records} flowers={registry.flowers} status={registry.status} onOpen={setOpenId} sectionId="m86-field" />
             </div>
           </section>
 
@@ -151,7 +167,16 @@ export default function Memorial() {
         <MusicPlayer audio={audio} />
       </div>
 
-      <Stage className={styles.stage} records={registry.records} lily={lily} active={!mode} pointer={pointer} />
+      <Stage
+        className={styles.stage}
+        records={registry.records}
+        flowers={registry.flowers}
+        lily={lily}
+        field={field}
+        fieldProgress={fieldProgress}
+        active={!mode}
+        pointer={pointer}
+      />
       <div className={styles.grain} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />
 
@@ -162,6 +187,7 @@ export default function Memorial() {
         onFlower={registry.leaveFlower}
         onEdit={edit}
         onDelete={remove}
+        in3d={in3d}
       />
 
       <AnimatePresence>{mode && <MemorialMode records={registry.records} audio={audio} onExit={exitMode} />}</AnimatePresence>

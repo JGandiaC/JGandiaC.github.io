@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { offerFlower, stageFocus } from "../gl/tagBus";
 import { useDialog } from "../hooks/useDialog";
 import { type Fallen, formatDay } from "../lib/records";
 import styles from "../memorial.module.css";
@@ -15,11 +16,13 @@ type Props = {
   onFlower: (id: string) => void;
   onEdit: (record: Fallen) => void;
   onDelete: (id: string) => void;
+  /** With the WebGL stage: a side panel that leaves the 3D tag in view, and flowers fall in 3D. */
+  in3d?: boolean;
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function Panel({ record, flowers, onClose, onFlower, onEdit, onDelete }: Props & { record: Fallen }) {
+function Panel({ record, flowers, onClose, onFlower, onEdit, onDelete, in3d = false }: Props & { record: Fallen }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [offerings, setOfferings] = useState<number[]>([]);
@@ -29,6 +32,15 @@ function Panel({ record, flowers, onClose, onFlower, onEdit, onDelete }: Props &
 
   useDialog(ref, true, onClose);
 
+  // The camera frames the open tag beside the panel.
+  useEffect(() => {
+    if (!in3d) return;
+    stageFocus.selected = record.id;
+    return () => {
+      if (stageFocus.selected === record.id) stageFocus.selected = null;
+    };
+  }, [in3d, record.id]);
+
   useEffect(() => {
     if (!offerings.length) return;
     const t = setTimeout(() => setOfferings((o) => o.slice(1)), 2600);
@@ -36,9 +48,10 @@ function Panel({ record, flowers, onClose, onFlower, onEdit, onDelete }: Props &
   }, [offerings]);
 
   const leaveFlower = () => {
+    if (in3d) offerFlower(record.id); // before the count changes: the stage drops it first
     onFlower(record.id);
-    setOfferings((o) => [...o.slice(-4), nextKey.current++]);
-    setAnnounce(`Has dejado una flor por ${record.name}.`);
+    if (!in3d) setOfferings((o) => [...o.slice(-4), nextKey.current++]);
+    setAnnounce(in3d ? `Tu flor cae a los pies de ${record.name}.` : `Has dejado una flor por ${record.name}.`);
   };
 
   const titleId = `m86-modal-${record.id}`;
@@ -46,7 +59,7 @@ function Panel({ record, flowers, onClose, onFlower, onEdit, onDelete }: Props &
 
   return (
     <motion.div
-      className={styles.modalBackdrop}
+      className={in3d ? styles.drawerBackdrop : styles.modalBackdrop}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -58,41 +71,47 @@ function Panel({ record, flowers, onClose, onFlower, onEdit, onDelete }: Props &
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={styles.modal}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+        className={in3d ? styles.drawer : styles.modal}
+        initial={reduce ? { opacity: 0 } : in3d ? { opacity: 0, x: 60 } : { opacity: 0, y: 40, scale: 0.97 }}
+        animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        exit={reduce ? { opacity: 0 } : in3d ? { opacity: 0, x: 60 } : { opacity: 0, y: 24, scale: 0.98 }}
         transition={{ duration: reduce ? 0.01 : 0.7, ease: EASE }}
       >
         <button type="button" className={styles.modalClose} onClick={onClose} aria-label="Cerrar">
           ×
         </button>
 
-        <div className={styles.modalTag}>
-          <div className={styles.modalTagGlow} aria-hidden="true" />
-          <DogTag name={record.name} date={record.date} seed={record.seed} chain={60} engrave="chars" />
-          <div className={styles.offeringGround} aria-hidden="true">
-            {Array.from({ length: laid }, (_, i) => (
-              <LilyGlyph key={i} className={styles.laidLily} />
-            ))}
+        {!in3d && (
+          <div className={styles.modalTag}>
+            <div className={styles.modalTagGlow} aria-hidden="true" />
+            <DogTag name={record.name} date={record.date} seed={record.seed} chain={60} engrave="chars" />
+            <div className={styles.offeringGround} aria-hidden="true">
+              {Array.from({ length: laid }, (_, i) => (
+                <LilyGlyph key={i} className={styles.laidLily} />
+              ))}
+            </div>
+            <AnimatePresence>
+              {offerings.map((k) => (
+                <motion.div
+                  key={k}
+                  className={styles.offering}
+                  aria-hidden="true"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: -160, rotate: -24, scale: 0.8 }}
+                  animate={
+                    reduce
+                      ? { opacity: [0, 1, 0] }
+                      : { opacity: [0, 1, 1, 0], y: [-160, -40, 0, 6], rotate: [-24, 8, -3, 0], scale: [0.8, 1, 1, 0.9] }
+                  }
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduce ? 1.2 : 2.4, ease: "easeInOut", times: reduce ? undefined : [0, 0.45, 0.85, 1] }}
+                >
+                  <LilyGlyph className={styles.offeringLily} />
+                  {!reduce && <span className={styles.offeringRipple} />}
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
-          <AnimatePresence>
-            {offerings.map((k) => (
-              <motion.div
-                key={k}
-                className={styles.offering}
-                aria-hidden="true"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: -160, rotate: -24, scale: 0.8 }}
-                animate={reduce ? { opacity: [0, 1, 0] } : { opacity: [0, 1, 1, 0], y: [-160, -40, 0, 6], rotate: [-24, 8, -3, 0], scale: [0.8, 1, 1, 0.9] }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: reduce ? 1.2 : 2.4, ease: "easeInOut", times: reduce ? undefined : [0, 0.45, 0.85, 1] }}
-              >
-                <LilyGlyph className={styles.offeringLily} />
-                {!reduce && <span className={styles.offeringRipple} />}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
+        )}
 
         <div className={styles.modalBody}>
           <p className={styles.kicker}>
