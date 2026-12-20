@@ -14,9 +14,31 @@ const STARS = Array.from({ length: 170 }, (_, i) => ({
   dur: starRng.range(3, 7),
 }));
 
-export function Sky({ className }: { className?: string }) {
+const RAYS = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * Math.PI * 2;
+  const w = 0.05 + (i % 3) * 0.025;
+  const len = 560 + (i % 4) * 120;
+  const p = (ang: number) => `${(1080 + Math.cos(ang) * len).toFixed(0)},${(190 + Math.sin(ang) * len).toFixed(0)}`;
+  return `1080,190 ${p(a - w)} ${p(a + w)}`;
+});
+
+/** Night sky: stars, moon with slow light rays and the odd shooting star. */
+export function Sky({ className, rays = true }: { className?: string; rays?: boolean }) {
   return (
     <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      {rays && (
+        <g className={styles.rays}>
+          {RAYS.map((pts, i) => (
+            <polygon key={i} points={pts} fill="url(#m86-ray)" />
+          ))}
+        </g>
+      )}
+      <g className={styles.shootingStar}>
+        <line x1="0" y1="0" x2="120" y2="0" stroke="url(#m86-shoot)" strokeWidth="1.4" strokeLinecap="round" />
+      </g>
+      <g className={`${styles.shootingStar} ${styles.shootingStar2}`}>
+        <line x1="0" y1="0" x2="90" y2="0" stroke="url(#m86-shoot)" strokeWidth="1.1" strokeLinecap="round" />
+      </g>
       {STARS.map((s, i) => (
         <circle
           key={i}
@@ -55,7 +77,7 @@ export function Hill({ layer, className }: { layer: keyof typeof HILLS; classNam
 /* ------------------------------------------------------------ higanbana */
 
 /** One spider lily head: recurved petals and long stamens, centred at 0,0. */
-function LilyHead({ seed }: { seed: number }) {
+export function LilyHead({ seed }: { seed: number }) {
   const rng = createRng(seed);
   const petals = Array.from({ length: 6 }, (_, i) => {
     const a = -180 + (i + 0.5) * (180 / 6) + rng.range(-12, 12) + (rng.next() > 0.8 ? 180 : 0);
@@ -109,17 +131,6 @@ const LILIES = Array.from({ length: 30 }, (_, i) => {
 export function LilyField({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="m86-lily-glow">
-          <stop offset="0" stopColor="#dc2626" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#dc2626" stopOpacity="0" />
-        </radialGradient>
-        {[0, 1, 2, 3].map((v) => (
-          <g id={`m86-lily-${v}`} key={v}>
-            <LilyHead seed={v * 977 + 3} />
-          </g>
-        ))}
-      </defs>
       <path d={HILLS.near} fill="#0a0d12" />
       {LILIES.map((l, i) => (
         <g

@@ -1,4 +1,5 @@
 import { createRng } from "../lib/random";
+import { LilyHead } from "./Landscape";
 
 /** Tag outline in every DogTag's own coordinate space (viewBox width 120). */
 export const TAG = { x: 10, y: 36, w: 100, h: 156, r: 17, holeX: 60, holeY: 53, holeR: 5.5 } as const;
@@ -102,6 +103,41 @@ export default function MetalDefs() {
           <stop offset="0" stopColor="#f1f5f9" stopOpacity="0.32" />
           <stop offset="0.25" stopColor="#cbd5e1" stopOpacity="0.1" />
           <stop offset="1" stopColor="#cbd5e1" stopOpacity="0" />
+        </radialGradient>
+
+        <radialGradient id="m86-ray" cx="1080" cy="190" r="760" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#f1f5f9" stopOpacity="0.16" />
+          <stop offset="0.35" stopColor="#fecaca" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#fecaca" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="m86-shoot" x1="0" x2="1">
+          <stop offset="0" stopColor="#f1f5f9" stopOpacity="0" />
+          <stop offset="1" stopColor="#f1f5f9" stopOpacity="0.95" />
+        </linearGradient>
+
+        <radialGradient id="m86-lily-glow">
+          <stop offset="0" stopColor="#dc2626" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#dc2626" stopOpacity="0" />
+        </radialGradient>
+        {[0, 1, 2, 3].map((v) => (
+          <g id={`m86-lily-${v}`} key={v}>
+            <LilyHead seed={v * 977 + 3} />
+          </g>
+        ))}
+        <linearGradient id="m86-beam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#f1f5f9" stopOpacity="0.22" />
+          <stop offset="0.6" stopColor="#f1f5f9" stopOpacity="0.06" />
+          <stop offset="1" stopColor="#f1f5f9" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="m86-candle-glow">
+          <stop offset="0" stopColor="#fbbf24" stopOpacity="0.5" />
+          <stop offset="0.4" stopColor="#dc2626" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#dc2626" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="m86-sun-glow">
+          <stop offset="0" stopColor="#ef4444" stopOpacity="0.55" />
+          <stop offset="0.3" stopColor="#991b1b" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#991b1b" stopOpacity="0" />
         </radialGradient>
 
         {/* Brushed metal: fine horizontal grain, tiled */}

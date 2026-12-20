@@ -10,6 +10,8 @@ export type Pointer = {
   y: MotionValue<number>;
   /** Raw viewport x in px, for reflections. */
   clientX: MotionValue<number>;
+  /** Raw viewport y in px. */
+  clientY: MotionValue<number>;
 };
 
 /**
@@ -21,6 +23,7 @@ export function usePointerParallax(): Pointer {
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const clientX = useMotionValue(-1);
+  const clientY = useMotionValue(-1);
   const x = useSpring(rawX, { stiffness: 40, damping: 18, mass: 0.8 });
   const y = useSpring(rawY, { stiffness: 40, damping: 18, mass: 0.8 });
 
@@ -30,10 +33,11 @@ export function usePointerParallax(): Pointer {
       rawX.set((e.clientX / window.innerWidth) * 2 - 1);
       rawY.set((e.clientY / window.innerHeight) * 2 - 1);
       clientX.set(e.clientX);
+      clientY.set(e.clientY);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, [reduce, rawX, rawY, clientX]);
+  }, [reduce, rawX, rawY, clientX, clientY]);
 
-  return { x, y, clientX };
+  return { x, y, clientX, clientY };
 }

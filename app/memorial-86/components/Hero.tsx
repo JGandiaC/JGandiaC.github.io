@@ -5,7 +5,9 @@ import { type ReactNode, useRef } from "react";
 import type { Pointer } from "../hooks/usePointerParallax";
 import styles from "../memorial.module.css";
 import AshCanvas from "./AshCanvas";
+import { Emblem } from "./Cinematic";
 import { Hill, LilyField, Sky } from "./Landscape";
+import { Crows, Searchlights } from "./Mourning";
 
 function Layer(props: { depth: number; pointer: Pointer; progress: MotionValue<number>; className?: string; children: ReactNode }) {
   const { depth, pointer, progress, className, children } = props;
@@ -24,9 +26,11 @@ function Layer(props: { depth: number; pointer: Pointer; progress: MotionValue<n
 type Props = {
   pointer: Pointer;
   onEnter: (withMusic: boolean) => void;
+  /** False while the opening sequence plays: the hero holds its entrance until then. */
+  ready: boolean;
 };
 
-export default function Hero({ pointer, onEnter }: Props) {
+export default function Hero({ pointer, onEnter, ready }: Props) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -37,13 +41,23 @@ export default function Hero({ pointer, onEnter }: Props) {
   const rise = (delay: number) =>
     reduce
       ? {}
-      : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 1.6, ease: [0.22, 1, 0.36, 1] as const } };
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+          transition: { delay, duration: 1.6, ease: [0.22, 1, 0.36, 1] as const },
+        };
 
   return (
     <header ref={ref} className={styles.hero}>
       <div className={styles.heroScene}>
         <Layer depth={0.08} pointer={pointer} progress={scrollYProgress}>
           <Sky className={styles.fill} />
+        </Layer>
+        <Layer depth={0.14} pointer={pointer} progress={scrollYProgress}>
+          <Crows className={styles.fill} />
+        </Layer>
+        <Layer depth={0.2} pointer={pointer} progress={scrollYProgress}>
+          <Searchlights className={styles.fill} />
         </Layer>
         <Layer depth={0.25} pointer={pointer} progress={scrollYProgress}>
           <Hill layer="far" className={styles.fill} />
@@ -64,7 +78,11 @@ export default function Hero({ pointer, onEnter }: Props) {
         <motion.div className={styles.heroVeil} style={{ opacity: veil }} aria-hidden="true" />
       </div>
 
+      <span className={styles.ribbon} aria-hidden="true" />
       <motion.div className={styles.heroContent} style={{ opacity: titleOpacity, y: titleY }}>
+        <motion.div {...rise(0.1)}>
+          <Emblem className={styles.heroEmblem} play={ready} />
+        </motion.div>
         <motion.p className={styles.kicker} {...rise(0.3)}>
           Sector 86 · Registro de los que no tuvieron registro
         </motion.p>
@@ -72,6 +90,7 @@ export default function Hero({ pointer, onEnter }: Props) {
           <span className={styles.titleNum}>86</span>
           <span className={styles.titleBar} aria-hidden="true" />
           <span className={styles.titleWord}>Memorial</span>
+          {!reduce && ready && <span className={styles.titleSweep} aria-hidden="true" />}
         </motion.h1>
         <motion.p className={styles.epitaph} {...rise(1.1)}>
           No tuvieron tumba ni nombre en los partes de guerra.
