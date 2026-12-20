@@ -170,7 +170,7 @@ function DogTag({ name, date, seed, chain = 0, engrave = "view", sheenX, classNa
 
       <g clipPath="url(#m86-tag-clip)" aria-hidden="true">
         <rect x={TAG.x} y={TAG.y} width={TAG.w} height={TAG.h} fill={`url(#m86-body-${look.alloy})`} />
-        <rect x={TAG.x} y={TAG.y} width={TAG.w} height={TAG.h} fill="url(#m86-brushed)" style={{ mixBlendMode: "overlay" }} />
+        <rect x={TAG.x} y={TAG.y} width={TAG.w} height={TAG.h} fill="url(#m86-brushed)" opacity="0.6" />
         {look.rust && <circle cx={look.rust.cx} cy={look.rust.cy} r={look.rust.r} fill="url(#m86-rust)" />}
         {look.pits.map((p, i) => (
           <ellipse key={i} {...p} fill="url(#m86-pit)" />
@@ -180,7 +180,7 @@ function DogTag({ name, date, seed, chain = 0, engrave = "view", sheenX, classNa
         ))}
         <rect x={TAG.x} y={TAG.y} width={TAG.w} height={TAG.h} fill="url(#m86-vignette)" />
         {sheenX && (
-          <motion.rect x={-70} y={TAG.y - 20} width="46" height={TAG.h + 40} fill="url(#m86-sheen)" style={{ x: sheenX, rotate: 18, mixBlendMode: "soft-light" }} />
+          <motion.rect x={-70} y={TAG.y - 20} width="46" height={TAG.h + 40} fill="url(#m86-sheen)" opacity="0.4" style={{ x: sheenX, rotate: 18 }} />
         )}
       </g>
 

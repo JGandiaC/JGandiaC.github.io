@@ -7,7 +7,7 @@ import { useMemorialTimeline } from "../hooks/useMemorialTimeline";
 import { createRng } from "../lib/random";
 import { type Fallen, formatDay } from "../lib/records";
 import styles from "../memorial.module.css";
-import AshCanvas from "./AshCanvas";
+import GLScene from "./GLScene";
 import { Sky } from "./Landscape";
 import MusicPlayer from "./MusicPlayer";
 
@@ -71,7 +71,7 @@ export default function MemorialMode({ records, audio, onExit }: Props) {
         <Sky className={styles.fill} />
       </motion.div>
       <motion.div className={`${styles.fog} ${styles.modeFog}`} initial={{ opacity: 0.9 }} animate={{ opacity: 0.08 }} transition={{ duration: 20 * slow, ease: "easeInOut" }} aria-hidden="true" />
-      <AshCanvas className={styles.particles} petals={0.5} density={0.35} />
+      <GLScene variant="memorial" className={styles.particles} />
 
       <ol className={styles.modeNames} aria-label="Nombres recordados">
         {stars.slice(0, shown).map((s, i) => (

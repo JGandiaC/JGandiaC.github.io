@@ -9,45 +9,32 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ------------------------------------------------------------------ emblem */
 
-const LEAVES = Array.from({ length: 9 }, (_, i) => i);
-
-/** Original mourning crest: laurel wreath, a lily and the number 86, drawn on reveal. */
+/** Original squadron patch: shield, a spider lily and the 86, drawn on reveal. */
 export function Emblem({ className, play = true }: { className?: string; play?: boolean }) {
   const reduce = useReducedMotion();
   const anim = (delay: number, from: Record<string, number> = { opacity: 0 }) =>
     reduce ? {} : { initial: from, animate: play ? { opacity: 1, pathLength: 1, scale: 1 } : from, transition: { delay, duration: 1.2, ease: EASE } };
-
-  const leaf = (side: 1 | -1, i: number) => {
-    // θ runs from the bottom of the crest up each side
-    const deg = 18 + i * 15;
-    const a = (deg * Math.PI) / 180;
-    const x = 50 - side * Math.sin(a) * 34;
-    const y = 50 + Math.cos(a) * 34;
-    const rot = side * (90 - deg + 22);
-    return (
-      <motion.ellipse
-        key={`${side}-${i}`}
-        cx={x}
-        cy={y}
-        rx="2.6"
-        ry="6.4"
-        fill="#cbd5e1"
-        transform={`rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`}
-        {...anim(0.6 + i * 0.07)}
-      />
-    );
-  };
-
+  const shield = "M50 4 L90 16 V50 C90 74 72 88 50 96 C28 88 10 74 10 50 V16Z";
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <motion.circle cx="50" cy="50" r="46" fill="none" stroke="#64748b" strokeWidth="0.6" {...anim(0.1, { pathLength: 0, opacity: 0 })} />
-      <motion.circle cx="50" cy="50" r="42" fill="none" stroke="#dc2626" strokeWidth="0.4" strokeDasharray="1 2" {...anim(0.3)} />
-      {LEAVES.map((i) => leaf(1, i))}
-      {LEAVES.map((i) => leaf(-1, i))}
-      <motion.text x="50" y="58" textAnchor="middle" fill="#f1f5f9" fontSize="22" style={{ fontFamily: "var(--m86-serif), serif" }} {...anim(1.3, { opacity: 0, scale: 0.8 })}>
+      <motion.path d={shield} fill="#0b0c11" stroke="#64748b" strokeWidth="1.2" {...anim(0.1, { pathLength: 0, opacity: 0 })} />
+      <motion.path d="M50 10 L84 20 V50 C84 70 69 82 50 89 C31 82 16 70 16 50 V20Z" fill="none" stroke="#dc2626" strokeWidth="0.5" strokeDasharray="1.5 1.5" {...anim(0.4)} />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <motion.path
+          key={i}
+          d="M50 40 C55 37 62 36 66 39 C64 40 60 40 56 41"
+          fill="none"
+          stroke="#dc2626"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          transform={`rotate(${i * 60 - 30} 50 40)`}
+          {...anim(0.7 + i * 0.08, { pathLength: 0, opacity: 0 })}
+        />
+      ))}
+      <motion.circle cx="50" cy="40" r="2.2" fill="#f87171" {...anim(1.2)} />
+      <motion.text x="50" y="74" textAnchor="middle" fill="#f1f5f9" fontSize="19" style={{ fontFamily: "var(--m86-serif), serif" }} {...anim(1.3, { opacity: 0, scale: 0.8 })}>
         86
       </motion.text>
-      <motion.path d="M50 66 L47 74 L50 72 L53 74Z" fill="#dc2626" {...anim(1.6)} />
     </svg>
   );
 }
@@ -55,7 +42,12 @@ export function Emblem({ className, play = true }: { className?: string; play?: 
 /* --------------------------------------------------------- opening sequence */
 
 const INTRO_KEY = "memorial86:intro";
-const LINES = ["SECTOR 86", "Esta zona no figura en ningún mapa.", "Sus muertos no figuran en ningún registro.", "Hasta hoy."];
+const LINES = [
+  "SECTOR 86",
+  "La República anunció una guerra sin bajas.",
+  "Los que caían aquí no contaban como personas.",
+  "Nosotros sí los contamos.",
+];
 
 /** Anime-style cold open, once per session. Click, Enter or Esc skips it. */
 export function IntroSequence({ onDone }: { onDone: () => void }) {
@@ -205,7 +197,7 @@ export function RollCall({ records }: { records: Fallen[] }) {
         <ul key={copy} className={styles.rollTrack} aria-hidden={copy === 1 || undefined}>
           {items.map((n, i) => (
             <li key={i}>
-              <span className={styles.rollMark}>✝</span> {n}
+              <span className={styles.rollMark}>◆</span> {n}
             </li>
           ))}
         </ul>

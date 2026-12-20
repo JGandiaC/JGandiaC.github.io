@@ -1,44 +1,19 @@
 import { createRng } from "../lib/random";
-import styles from "../memorial.module.css";
 
 /* All geometry is seeded, so server and client render identical markup. */
 
 const starRng = createRng(1986);
-const STARS = Array.from({ length: 170 }, (_, i) => ({
+const STARS = Array.from({ length: 170 }, () => ({
   cx: starRng.range(0, 1440),
   cy: Math.pow(starRng.next(), 1.6) * 620,
   r: starRng.next() > 0.93 ? starRng.range(1.1, 1.7) : starRng.range(0.35, 0.95),
   o: starRng.range(0.25, 0.95),
-  twinkle: i % 5 === 0,
-  delay: starRng.range(-8, 0),
-  dur: starRng.range(3, 7),
 }));
 
-const RAYS = Array.from({ length: 14 }, (_, i) => {
-  const a = (i / 14) * Math.PI * 2;
-  const w = 0.05 + (i % 3) * 0.025;
-  const len = 560 + (i % 4) * 120;
-  const p = (ang: number) => `${(1080 + Math.cos(ang) * len).toFixed(0)},${(190 + Math.sin(ang) * len).toFixed(0)}`;
-  return `1080,190 ${p(a - w)} ${p(a + w)}`;
-});
-
-/** Night sky: stars, moon with slow light rays and the odd shooting star. */
-export function Sky({ className, rays = true }: { className?: string; rays?: boolean }) {
+/** Night sky: stars and moon. Static: twinkling would repaint the whole SVG every frame. */
+export function Sky({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      {rays && (
-        <g className={styles.rays}>
-          {RAYS.map((pts, i) => (
-            <polygon key={i} points={pts} fill="url(#m86-ray)" />
-          ))}
-        </g>
-      )}
-      <g className={styles.shootingStar}>
-        <line x1="0" y1="0" x2="120" y2="0" stroke="url(#m86-shoot)" strokeWidth="1.4" strokeLinecap="round" />
-      </g>
-      <g className={`${styles.shootingStar} ${styles.shootingStar2}`}>
-        <line x1="0" y1="0" x2="90" y2="0" stroke="url(#m86-shoot)" strokeWidth="1.1" strokeLinecap="round" />
-      </g>
       {STARS.map((s, i) => (
         <circle
           key={i}
@@ -47,29 +22,11 @@ export function Sky({ className, rays = true }: { className?: string; rays?: boo
           r={s.r.toFixed(2)}
           fill="#f1f5f9"
           opacity={s.o.toFixed(2)}
-          className={s.twinkle ? styles.twinkle : undefined}
-          style={s.twinkle ? { animationDelay: `${s.delay.toFixed(1)}s`, animationDuration: `${s.dur.toFixed(1)}s` } : undefined}
         />
       ))}
       <circle cx="1080" cy="190" r="260" fill="url(#m86-moon-glow)" />
       <circle cx="1080" cy="190" r="34" fill="#e2e8f0" opacity="0.9" />
       <circle cx="1093" cy="182" r="31" fill="#0e1116" opacity="0.55" />
-    </svg>
-  );
-}
-
-const HILLS = {
-  far: "M0 520 C160 470 300 455 460 488 C610 520 720 450 880 440 C1040 430 1180 492 1300 476 C1370 467 1410 470 1440 476 L1440 900 L0 900Z",
-  mid: "M0 600 C140 560 280 548 420 580 C560 612 660 560 820 548 C980 536 1100 590 1240 596 C1330 600 1400 586 1440 578 L1440 900 L0 900Z",
-  near: "M0 700 C180 660 320 652 520 676 C700 698 820 664 1000 656 C1180 648 1320 684 1440 676 L1440 900 L0 900Z",
-};
-
-export function Hill({ layer, className }: { layer: keyof typeof HILLS; className?: string }) {
-  const fill = { far: "#151b25", mid: "#10151d", near: "#0a0d12" }[layer];
-  return (
-    <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <path d={HILLS[layer]} fill={fill} />
-      {layer === "far" && <path d={HILLS.far} fill="none" stroke="#64748b" strokeOpacity="0.18" strokeWidth="1.2" />}
     </svg>
   );
 }
@@ -123,21 +80,15 @@ const LILIES = Array.from({ length: 30 }, (_, i) => {
     bend: lilyRng.range(-9, 9),
     scale,
     variant: i % 4,
-    delay: lilyRng.range(-6, 0),
-    dur: lilyRng.range(5, 9),
   };
 }).sort((a, b) => a.ground - b.ground);
 
 export function LilyField({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <path d={HILLS.near} fill="#0a0d12" />
+      <path d="M0 700 C180 660 320 652 520 676 C700 698 820 664 1000 656 C1180 648 1320 684 1440 676 L1440 900 L0 900Z" fill="#0a0d12" />
       {LILIES.map((l, i) => (
-        <g
-          key={i}
-          className={styles.lilySway}
-          style={{ transformOrigin: `${l.x.toFixed(1)}px ${l.ground.toFixed(1)}px`, animationDelay: `${l.delay.toFixed(1)}s`, animationDuration: `${l.dur.toFixed(1)}s` }}
-        >
+        <g key={i}>
           <ellipse cx={l.x + l.bend} cy={l.ground - l.stem} rx={30 * l.scale} ry={24 * l.scale} fill="url(#m86-lily-glow)" />
           <path
             d={`M${l.x.toFixed(1)} ${l.ground.toFixed(1)} Q${(l.x + l.bend * 0.2).toFixed(1)} ${(l.ground - l.stem * 0.6).toFixed(1)} ${(l.x + l.bend).toFixed(1)} ${(l.ground - l.stem).toFixed(1)}`}

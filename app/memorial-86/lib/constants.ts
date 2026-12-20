@@ -8,10 +8,14 @@ export const asset = (path: string) => `${BASE_PATH}/${path.replace(/^\//, "")}`
 
 export const OFFICIAL_RECORDS_URL = asset("caidos.json");
 
+const track = (id: string, title: string, file: string) => ({ id, title, src: asset(`music/${encodeURIComponent(file)}`) });
+
 export const DEFAULT_TRACKS = [
-  { id: "4n", title: "4N", src: asset("music/4N.mp3") },
-  { id: "voice-of-the-chord", title: "Voice of the Chord", src: asset("music/Voice-of-the-Chord.mp3") },
-] as const;
+  track("the-answer", "The Answer", "1-01 - THE ANSWER.mp3"),
+  track("voices-of-the-chord", "Voices of the Chord", "1-05 - Voices of the Chord.mp3"),
+  track("eighty-six", "Eighty-Six", "1-02 - EIGHTY-SIX.mp3"),
+  track("shin", "Shin", "1-07 - Shin.mp3"),
+];
 
 export const STORAGE_KEYS = {
   personal: "memorial86:personal",
