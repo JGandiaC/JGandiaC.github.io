@@ -4,10 +4,10 @@ import { type MotionValue, motion, useReducedMotion, useScroll, useTransform } f
 import { type ReactNode, useRef } from "react";
 import type { Pointer } from "../hooks/usePointerParallax";
 import styles from "../memorial.module.css";
-import AshCanvas from "./AshCanvas";
 import { Emblem } from "./Cinematic";
-import { Hill, LilyField, Sky } from "./Landscape";
-import { Crows, Searchlights } from "./Mourning";
+import GLScene from "./GLScene";
+import { LilyField, Sky } from "./Landscape";
+import { CloudBank, LegionEyes, RuinedCity, Walker } from "./Scenery";
 
 function Layer(props: { depth: number; pointer: Pointer; progress: MotionValue<number>; className?: string; children: ReactNode }) {
   const { depth, pointer, progress, className, children } = props;
@@ -53,32 +53,39 @@ export default function Hero({ pointer, onEnter, ready }: Props) {
         <Layer depth={0.08} pointer={pointer} progress={scrollYProgress}>
           <Sky className={styles.fill} />
         </Layer>
-        <Layer depth={0.14} pointer={pointer} progress={scrollYProgress}>
-          <Crows className={styles.fill} />
-        </Layer>
-        <Layer depth={0.2} pointer={pointer} progress={scrollYProgress}>
-          <Searchlights className={styles.fill} />
-        </Layer>
+        <CloudBank />
         <Layer depth={0.25} pointer={pointer} progress={scrollYProgress}>
-          <Hill layer="far" className={styles.fill} />
+          <RuinedCity row="far" className={styles.fill} />
+          <div className={`${styles.walker} ${styles.walkerSentry}`}>
+            <Walker className={styles.walkerSvg} />
+            <span className={styles.walkerBeam} />
+          </div>
+          <LegionEyes />
         </Layer>
         <Layer depth={0.38} pointer={pointer} progress={scrollYProgress}>
           <div className={`${styles.fog} ${styles.fogBack}`} />
         </Layer>
-        <Layer depth={0.52} pointer={pointer} progress={scrollYProgress}>
-          <Hill layer="mid" className={styles.fill} />
-        </Layer>
-        <Layer depth={0.7} pointer={pointer} progress={scrollYProgress}>
-          <div className={`${styles.fog} ${styles.fogFront}`} />
-        </Layer>
-        <Layer depth={1} pointer={pointer} progress={scrollYProgress}>
-          <LilyField className={styles.fill} />
-        </Layer>
-        <AshCanvas className={styles.particles} pointerX={pointer.x} />
+        <GLScene
+          variant="hero"
+          className={styles.glHero}
+          pointer={pointer}
+          progress={scrollYProgress}
+          fallback={<LilyField className={styles.fill} />}
+        />
+        <div className={`${styles.fog} ${styles.fogFront}`} aria-hidden="true" />
         <motion.div className={styles.heroVeil} style={{ opacity: veil }} aria-hidden="true" />
       </div>
 
-      <span className={styles.ribbon} aria-hidden="true" />
+      <div className={styles.hud} aria-hidden="true">
+        <span className={styles.hudCorner} />
+        <span className={styles.hudCorner} />
+        <span className={styles.hudCorner} />
+        <span className={styles.hudCorner} />
+        <p className={styles.hudLine}>
+          <span className={styles.hudDot} /> PARA-RAID · RESONANCIA ESTABLE
+        </p>
+        <p className={`${styles.hudLine} ${styles.hudRight}`}>SECTOR 86 · ZONA NO HABITADA</p>
+      </div>
       <motion.div className={styles.heroContent} style={{ opacity: titleOpacity, y: titleY }}>
         <motion.div {...rise(0.1)}>
           <Emblem className={styles.heroEmblem} play={ready} />
