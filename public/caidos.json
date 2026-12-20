@@ -1,0 +1,49 @@
+{
+  "_aviso": "Registros oficiales del memorial. Los cinco iniciales son EJEMPLOS FICTICIOS (example: true): sustitúyelos o elimínalos.",
+  "records": [
+    {
+      "id": "ejemplo-01",
+      "name": "Ejemplo · Kestrel",
+      "date": "2148-03-14",
+      "dedication": "Registro ficticio de ejemplo. Volaba bajo para que los demás pudieran volver.",
+      "seed": 2841937501,
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "example": true
+    },
+    {
+      "id": "ejemplo-02",
+      "name": "Ejemplo · Ironbell",
+      "date": "2148-06-02",
+      "dedication": "Registro ficticio de ejemplo. Cantaba por radio cuando la noche se hacía larga.",
+      "seed": 917263544,
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "example": true
+    },
+    {
+      "id": "ejemplo-03",
+      "name": "Ejemplo · Ashwalker",
+      "date": "2148-09-21",
+      "seed": 3301475862,
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "example": true
+    },
+    {
+      "id": "ejemplo-04",
+      "name": "Ejemplo · Lantern",
+      "date": "2149-01-07",
+      "dedication": "Registro ficticio de ejemplo. Dejó encendida una luz en cada refugio que cruzó.",
+      "seed": 1574029913,
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "example": true
+    },
+    {
+      "id": "ejemplo-05",
+      "name": "Ejemplo · Quiet Moth",
+      "date": "2149-04-30",
+      "dedication": "Registro ficticio de ejemplo. Nunca pidió que la recordaran. Por eso lo hacemos.",
+      "seed": 2209638170,
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "example": true
+    }
+  ]
+}
