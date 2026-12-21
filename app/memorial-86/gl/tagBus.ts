@@ -13,7 +13,8 @@ export const overlay: { el: HTMLElement | null } = { el: null };
 export const tagImpulses = new Map<string, number>();
 
 export function pushTag(id: string, velocity: number) {
-  tagImpulses.set(id, (tagImpulses.get(id) ?? 0) + velocity);
+  const v = (tagImpulses.get(id) ?? 0) + velocity;
+  tagImpulses.set(id, Math.max(-0.9, Math.min(0.9, v))); // a nudge, never a spin
 }
 
 /** What the camera should look at: the focused (keyboard) or selected (open panel) tag. */

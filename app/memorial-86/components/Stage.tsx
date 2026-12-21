@@ -2,8 +2,8 @@
 
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { type MotionValue, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import {
   createBurst,
@@ -63,8 +63,8 @@ type Props = {
   lily: number;
   /** 1 while the tag field section is on screen: the camera moves to the wire. */
   field: number;
-  /** Scroll progress through the pinned tag field (0…1). */
-  fieldProgress: MotionValue<number>;
+  /** The pinned tag field section; scrolling through it walks the camera along the wire. */
+  fieldRef: RefObject<HTMLElement | null>;
   /** False freezes rendering (memorial mode covers the page). */
   active: boolean;
   pointer: Pointer;
@@ -91,7 +91,7 @@ type Rig = {
 
 type Fall = { id: string; t: number; x: number; z: number };
 
-function Scene({ records, flowers, lily, field, fieldProgress, pointer, reduce }: Omit<Props, "active" | "className"> & { reduce: boolean }) {
+function Scene({ records, flowers, lily, field, fieldRef, pointer, reduce }: Omit<Props, "active" | "className"> & { reduce: boolean }) {
   const { scene, camera, gl, size, invalidate } = useThree();
   const [font, setFont] = useState<string | null>(null);
   const live = useRef({ lily, field, flowers });
@@ -336,8 +336,16 @@ function Scene({ records, flowers, lily, field, fieldProgress, pointer, reduce }
     const focusRig = target ? rigs.current.get(target) : undefined;
     const narrow = w < 760;
     const panelShift = stageFocus.selected && !narrow ? 0.55 : 0;
-    const goalX = focusRig ? focusRig.x + panelShift : fieldProgress.get() * length;
-    c.x += (goalX - c.x) * Math.min(1, dt * (reduce ? 20 : 2.4));
+    // Progress measured live: the section grows when records load, so a cached measure drifts.
+    let progress = 0;
+    const el = fieldRef.current;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      progress = THREE.MathUtils.clamp(-r.top / Math.max(1, r.height - h), 0, 1);
+    }
+    const goalX = focusRig ? focusRig.x + panelShift : progress * length;
+    // Follow the scroll closely (no drift after it stops); glide only when jumping to a tag.
+    c.x += (goalX - c.x) * Math.min(1, dt * (reduce ? 20 : focusRig ? 2.4 : 9));
     const k = ease(Math.min(1, Math.max(0, c.w)));
     const dist = narrow ? 3.6 : 2.9;
     const lowerLook = stageFocus.selected && narrow ? 0.35 : 0;
@@ -356,7 +364,7 @@ function Scene({ records, flowers, lily, field, fieldProgress, pointer, reduce }
     const sy = window.scrollY;
     const vel = dt > 0 ? (sy - sc.y) / dt : 0;
     sc.y = sy;
-    sc.wind += (THREE.MathUtils.clamp(-vel * 0.00025, -0.6, 0.6) - sc.wind) * Math.min(1, dt * 4);
+    sc.wind += (THREE.MathUtils.clamp(-vel * 0.00012, -0.3, 0.3) - sc.wind) * Math.min(1, dt * 3);
 
     // Tags, chains and their DOM anchors.
     const onWire = k > 0.02;
@@ -383,12 +391,13 @@ function Scene({ records, flowers, lily, field, fieldProgress, pointer, reduce }
         tagImpulses.delete(rig.id);
       }
       if (!reduce) {
-        rig.omega += (-11 * rig.theta - 0.8 * rig.omega + Math.sin(t * 0.7 + rig.phase) * 0.12) * dt;
-        rig.theta += rig.omega * dt;
-        rig.alphaV += (-9 * rig.alpha - 0.7 * rig.alphaV + sc.wind * 5 * rig.gust + px * 0.25 * rig.gust) * dt;
-        rig.alpha += rig.alphaV * dt;
-        rig.twistV += (-3 * rig.twist - 0.5 * rig.twistV + rig.omega * 0.6 + rig.alphaV * 0.3) * dt;
-        rig.twist += rig.twistV * dt;
+        // Damped pendulums (ζ≈0.35): a push swings a few times and settles, it never spins.
+        rig.omega += (-11 * rig.theta - 2.3 * rig.omega + Math.sin(t * 0.7 + rig.phase) * 0.08) * dt;
+        rig.theta = THREE.MathUtils.clamp(rig.theta + rig.omega * dt, -0.45, 0.45);
+        rig.alphaV += (-9 * rig.alpha - 2.1 * rig.alphaV + sc.wind * 3 * rig.gust + px * 0.15 * rig.gust) * dt;
+        rig.alpha = THREE.MathUtils.clamp(rig.alpha + rig.alphaV * dt, -0.35, 0.35);
+        rig.twistV += (-3 * rig.twist - 1.6 * rig.twistV + rig.omega * 0.4 + rig.alphaV * 0.2) * dt;
+        rig.twist = THREE.MathUtils.clamp(rig.twist + rig.twistV * dt, -0.6, 0.6);
       }
       rig.group.position.set(rig.x, pivotY, WIRE_Z);
       rig.group.rotation.set(rig.alpha, 0, rig.theta);
