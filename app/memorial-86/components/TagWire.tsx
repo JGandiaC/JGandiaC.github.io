@@ -27,10 +27,10 @@ const Anchor = memo(function Anchor({ record, flowers, onOpen, sectionId }: { re
         ref={ref}
         type="button"
         className={styles.wireTag}
-        onPointerEnter={(e) => pushTag(record.id, (e.movementX || (e.nativeEvent.offsetX < e.currentTarget.clientWidth / 2 ? 2 : -2)) * 0.12)}
+        onPointerEnter={(e) => pushTag(record.id, (e.movementX || (e.nativeEvent.offsetX < e.currentTarget.clientWidth / 2 ? 6 : -6)) * 0.03)}
         onFocus={() => {
           stageFocus.focused = record.id;
-          pushTag(record.id, 0.8);
+          pushTag(record.id, 0.35);
           if (overlay.el?.dataset.active !== "true") document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
         }}
         onBlur={() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -35,8 +35,6 @@ export default function Memorial() {
   const [ready, setReady] = useState(false);
   const fieldRef = useRef<HTMLElement>(null);
   const forgeRef = useRef<HTMLElement>(null);
-  // Pinned tag field: scrolling through it walks the camera along the wire.
-  const { scrollYProgress: fieldProgress } = useScroll({ target: fieldRef, offset: ["start start", "end end"] });
   const in3d = useSyncExternalStore(stageReady.subscribe, stageReady.get, () => false);
   const [field, setField] = useState(0);
   const introDone = useCallback(() => setReady(true), []);
@@ -173,7 +171,7 @@ export default function Memorial() {
         flowers={registry.flowers}
         lily={lily}
         field={field}
-        fieldProgress={fieldProgress}
+        fieldRef={fieldRef}
         active={!mode}
         pointer={pointer}
       />
