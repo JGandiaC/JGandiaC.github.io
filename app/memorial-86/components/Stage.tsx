@@ -61,7 +61,7 @@ type Props = {
   flowers: Record<string, number>;
   /** 0 hides the lily field, 1 shows it fully. */
   lily: number;
-  /** 1 while the tag field section is on screen: the camera moves to the wire. */
+  /** 0 above the tag field, 1 inside it (camera on the wire, tags clickable), 2 past it (camera stays). */
   field: number;
   /** The pinned tag field section; scrolling through it walks the camera along the wire. */
   fieldRef: RefObject<HTMLElement | null>;
@@ -331,7 +331,7 @@ function Scene({ records, flowers, lily, field, fieldRef, pointer, reduce }: Omi
 
     // Camera: blend from the hero view to the wire, then travel along it.
     const c = cam.current;
-    c.w += (live.current.field - c.w) * Math.min(1, dt * (reduce ? 20 : 1.6));
+    c.w += ((live.current.field > 0 ? 1 : 0) - c.w) * Math.min(1, dt * (reduce ? 20 : 1.6));
     const target = stageFocus.selected ?? stageFocus.focused;
     const focusRig = target ? rigs.current.get(target) : undefined;
     const narrow = w < 760;
@@ -371,7 +371,7 @@ function Scene({ records, flowers, lily, field, fieldRef, pointer, reduce }: Omi
     shared.root.visible = onWire;
     wire.group.visible = onWire;
     if (overlay.el) {
-      const show = k > 0.6;
+      const show = k > 0.6 && live.current.field === 1; // past the field the buttons must not sit over the forge
       const flag = show ? "true" : "false";
       if (overlay.el.dataset.active !== flag) overlay.el.dataset.active = flag;
     }

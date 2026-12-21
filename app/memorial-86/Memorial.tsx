@@ -36,7 +36,9 @@ export default function Memorial() {
   const fieldRef = useRef<HTMLElement>(null);
   const forgeRef = useRef<HTMLElement>(null);
   const in3d = useSyncExternalStore(stageReady.subscribe, stageReady.get, () => false);
+  // Where the reader is relative to the tag field: 0 above, 1 inside, 2 past it.
   const [field, setField] = useState(0);
+  const [fieldSeen, setFieldSeen] = useState(false);
   const introDone = useCallback(() => setReady(true), []);
   const heroRef = useRef<HTMLDivElement>(null);
   const [lily, setLily] = useState(1);
@@ -46,12 +48,18 @@ export default function Memorial() {
     const seen = new Map<Element, boolean>();
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => seen.set(e.target, e.isIntersecting));
-      setLily(seen.get(heroRef.current!) ? 1 : seen.get(fieldRef.current!) ? 0.8 : 0);
+      const inField = !!seen.get(fieldRef.current!);
+      const past = !inField && (fieldRef.current?.getBoundingClientRect().top ?? 1) < 0;
+      setFieldSeen(inField);
+      setLily(seen.get(heroRef.current!) ? 1 : inField || past ? 0.8 : 0);
     });
     if (heroRef.current) io.observe(heroRef.current);
     if (fieldRef.current) io.observe(fieldRef.current);
     // The camera comes down to the wire once the tag field fills most of the screen.
-    const near = new IntersectionObserver(([e]) => setField(e.isIntersecting ? 1 : 0), { rootMargin: "-45% 0px -45% 0px" });
+    // Past the field it stays on the wire: the forge rises over it like a curtain.
+    const near = new IntersectionObserver(([e]) => setField(e.isIntersecting ? 1 : e.boundingClientRect.top < 0 ? 2 : 0), {
+      rootMargin: "-45% 0px -45% 0px",
+    });
     if (fieldRef.current) near.observe(fieldRef.current);
     return () => {
       io.disconnect();
@@ -128,38 +136,46 @@ export default function Memorial() {
                   Activar modo memorial
                 </button>
               </div>
-              <TagField records={registry.records} flowers={registry.flowers} status={registry.status} onOpen={setOpenId} sectionId="m86-field" />
+              <TagField
+                records={registry.records}
+                flowers={registry.flowers}
+                status={registry.status}
+                onOpen={setOpenId}
+                sectionId="m86-field"
+              />
             </div>
           </section>
 
-          <TitleCard numeral="II" title="La forja" caption="Un nombre grabado en metal no se borra." />
+          <div className={styles.afterField}>
+            <TitleCard numeral="II" title="La forja" caption="Un nombre grabado en metal no se borra." />
 
-          <section ref={forgeRef} className={`${styles.section} ${styles.secondary}`} aria-labelledby="m86-forge-title">
-            <div className={styles.sectionHead}>
-              <p className={styles.kicker}>Forja</p>
-              <SplitTitle id="m86-forge-title" className={styles.sectionTitle} text="Inscribir un nombre" />
-              <p className={styles.lede}>
-                Graba la chapa de alguien a quien quieras recordar. Se guarda en este navegador; puedes exportarla y llevarla contigo.
+            <section ref={forgeRef} className={`${styles.section} ${styles.secondary}`} aria-labelledby="m86-forge-title">
+              <div className={styles.sectionHead}>
+                <p className={styles.kicker}>Forja</p>
+                <SplitTitle id="m86-forge-title" className={styles.sectionTitle} text="Inscribir un nombre" />
+                <p className={styles.lede}>
+                  Graba la chapa de alguien a quien quieras recordar. Se guarda en este navegador; puedes exportarla y llevarla contigo.
+                </p>
+              </div>
+              <TagForm
+                editing={editing}
+                personalCount={registry.personalCount}
+                storageOk={registry.storageOk}
+                onSave={save}
+                onCancelEdit={() => setEditing(null)}
+                onExport={registry.exportPersonal}
+                onImport={registry.importFile}
+              />
+            </section>
+
+            <footer className={styles.footer}>
+              <Emblem className={styles.footerEmblem} />
+              <p>
+                Memorial no oficial inspirado en <cite>86 — Eighty-Six</cite>. Los registros marcados como ejemplo son ficticios.
               </p>
-            </div>
-            <TagForm
-              editing={editing}
-              personalCount={registry.personalCount}
-              storageOk={registry.storageOk}
-              onSave={save}
-              onCancelEdit={() => setEditing(null)}
-              onExport={registry.exportPersonal}
-              onImport={registry.importFile}
-            />
-          </section>
-
-          <footer className={styles.footer}>
-            <Emblem className={styles.footerEmblem} />
-            <p>
-              Memorial no oficial inspirado en <cite>86 — Eighty-Six</cite>. Los registros marcados como ejemplo son ficticios.
-            </p>
-            <Link href="/">Volver al inicio</Link>
-          </footer>
+              <Link href="/">Volver al inicio</Link>
+            </footer>
+          </div>
         </main>
 
         <MusicPlayer audio={audio} />
@@ -172,7 +188,7 @@ export default function Memorial() {
         lily={lily}
         field={field}
         fieldRef={fieldRef}
-        active={!mode}
+        active={!mode && !(field === 2 && !fieldSeen)}
         pointer={pointer}
       />
       <div className={styles.grain} aria-hidden="true" />
@@ -200,8 +216,20 @@ export default function Memorial() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
           >
-            <motion.span className={styles.letterboxTop} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} exit={{ scaleY: 0 }} transition={{ duration: 0.9 }} />
-            <motion.span className={styles.letterboxBottom} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} exit={{ scaleY: 0 }} transition={{ duration: 0.9 }} />
+            <motion.span
+              className={styles.letterboxTop}
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              exit={{ scaleY: 0 }}
+              transition={{ duration: 0.9 }}
+            />
+            <motion.span
+              className={styles.letterboxBottom}
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              exit={{ scaleY: 0 }}
+              transition={{ duration: 0.9 }}
+            />
           </motion.div>
         )}
       </AnimatePresence>

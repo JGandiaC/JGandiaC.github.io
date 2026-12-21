@@ -536,6 +536,13 @@
   transform: translateX(-50%);
 }
 
+/* Everything after the tag field rises over the 3D scene like a curtain. */
+.root .main > .afterField {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent, var(--ink) 28vh);
+}
+
 /* Side panel over the 3D scene: the open tag stays visible beside it. */
 .drawerBackdrop {
   position: fixed;
