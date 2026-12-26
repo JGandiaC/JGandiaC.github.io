@@ -83,7 +83,10 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   text-decoration: none;
-  opacity: 0.5;
+  padding: 0.45rem 0.7rem;
+  background: rgb(8 10 14 / 0.75);
+  border: 1px solid rgb(100 116 139 / 0.25);
+  opacity: 0.6;
   transition: opacity 0.3s;
 }
 .root .home {
@@ -142,6 +145,7 @@
   border: 0;
   border-bottom: 1px solid rgb(100 116 139 / 0.5);
   color: var(--steel);
+  text-decoration: none;
 }
 .btnText:hover {
   color: var(--white);
@@ -678,7 +682,7 @@
 .hudLine {
   position: absolute;
   top: 0.4rem;
-  left: 2.4rem;
+  right: 2.4rem;
   margin: 0;
   display: flex;
   align-items: center;
@@ -689,8 +693,6 @@
   color: rgb(203 213 225 / 0.6);
 }
 .hudRight {
-  left: auto;
-  right: 2.4rem;
   top: auto;
   bottom: 0.4rem;
 }
@@ -772,7 +774,12 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.08em;
+  padding: 0.12em 0 0.08em;
+  /* Trailing whitespace inside an inline-block collapses, so the gap lives here. */
+  margin-right: 0.28em;
+}
+.wordMask:last-child {
+  margin-right: 0;
 }
 .word {
   display: inline-block;

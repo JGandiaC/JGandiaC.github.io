@@ -161,7 +161,7 @@ export default function TagForm({ editing, personalCount, storageOk, onSave, onC
 
         <div className={styles.archive}>
           <p className={styles.archiveNote}>
-            Tus registros personales ({personalCount}) viven solo en este navegador.
+            Tus registros personales ({personalCount}) viven solo en este navegador. Abre una chapa tuya y pulsa «Proponer al memorial» para que aparezca para todos.
             {!storageOk && " El almacenamiento local no está disponible: se perderán al cerrar la página."}
           </p>
           <div className={styles.archiveActions}>

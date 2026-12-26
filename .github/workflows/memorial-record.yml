@@ -1,0 +1,46 @@
+name: Memorial 86 record
+
+# A maintainer approves a proposed tag by adding the "aprobado" label to its issue
+# (only people with triage rights can label). The record is appended to caidos.json on main.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: memorial-record
+  cancel-in-progress: false
+
+jobs:
+  add:
+    if: github.event.label.name == 'aprobado' && contains(github.event.issue.labels.*.name, 'memorial-86')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: add
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          NPM_CONFIG_LOGLEVEL: error
+        run: npx --yes tsx@4 scripts/add-fallen.ts 2> error.txt
+      - if: failure() && steps.add.outcome == 'failure'
+        run: gh issue comment "$ISSUE" --body "No se pudo añadir el registro: $(cat error.txt)"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "memorial-86: registro de la issue #$ISSUE"
+          git push
+      # Pushes made with GITHUB_TOKEN don't trigger other workflows, so start the deploy explicitly.
+      - run: gh workflow run deploy.yml --ref main
+      - run: gh issue close "$ISSUE" --comment "Añadido al memorial. Aparecerá en la web en unos minutos."
