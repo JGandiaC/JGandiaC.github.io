@@ -354,6 +354,63 @@ export const thesis = {
   },
 };
 
+export const solution = {
+  kicker: { es: "La propuesta", en: "The proposal" },
+  title: {
+    es: "Lo que queda cuando se quita todo lo que no se sostiene",
+    en: "What remains once everything unsupported is removed",
+  },
+  lede: {
+    es: "El camino hasta aquí fue restar, no sumar. Fuera el decodificador, porque no hay biomarcador validado en paciente consciente. Fuera el lazo cerrado, porque la guía por bioseñal no ganó al clínico ni con el paciente dormido, un índice validado y un fármaco por actuador. Fuera la adaptación de contenido, porque el tipo de contenido no se separó del simulacro con 385 pacientes. Lo que sobrevive es lazo abierto, dosis fija, dos palancas y ventana aguda.",
+    en: "The route here was subtraction, not addition. Out goes the decoder, because no biomarker is validated in a conscious patient. Out goes the closed loop, because biosignal guidance did not beat the clinician even with a sleeping patient, a validated index and a drug for an actuator. Out goes content adaptation, because content type did not separate from the sham at 385 patients. What survives is open loop, fixed dose, two levers, an acute window.",
+  },
+  turn: {
+    es: "Y ahí aparece el resultado que más me interesa de toda la investigación: al forzar la evidencia sobre la arquitectura, la arquitectura se encoge hasta el punto en que su caso de seguridad se vuelve demostrable. No hay que probar que el controlador respeta una envolvente, porque no queda controlador. La envolvente es la dosis, y la dosis es fija. La versión extrema de abstenerse cuando no se puede saber es no decidir nunca en tiempo real.",
+    en: "And there appears the result that interests me most in the whole investigation: forcing the evidence onto the architecture shrinks it to the point where its safety case becomes demonstrable. There is no need to prove the controller respects an envelope, because no controller is left. The envelope is the dose, and the dose is fixed. The extreme form of abstaining when you cannot know is never deciding in real time.",
+  },
+  partsTitle: { es: "Cuatro piezas, ninguna inventada", en: "Four pieces, none invented" },
+  parts: [
+    {
+      k: { es: "Realidad virtual en la ventana aguda", en: "Virtual reality in the acute window" },
+      v: { es: "92 ensayos y 7.133 participantes, diferencia media estandarizada de −0,78. En voluntarios sanos baja intensidad y desagrado del dolor por calor frente a control en vídeo 2D y frente a control pasivo.",
+           en: "92 trials and 7,133 participants, standardised mean difference of −0.78. In healthy volunteers it lowers the intensity and unpleasantness of heat pain against a 2D video control and against a passive control." },
+    },
+    {
+      k: { es: "Ultrasonido focalizado sobre la cingulada anterior dorsal", en: "Focused ultrasound on the dorsal anterior cingulate" },
+      v: { es: "Con brazo de simulacro y 16 voluntarios: −1,09 ± 0,20 puntos de dolor, y la amplitud P2 del potencial evocado por calor cae un 38,1 %. Es el nudo del sistema medial, el que lleva cuánto molesta en vez de dónde duele.",
+           en: "With a sham arm and 16 volunteers: −1.09 ± 0.20 pain points, and the P2 amplitude of the heat-evoked potential falls by 38.1%. It is the hub of the medial system, the one carrying how much it bothers rather than where it hurts." },
+    },
+    {
+      k: { es: "La plantilla de estimular dentro de la realidad virtual", en: "The template for stimulating inside virtual reality" },
+      v: { es: "Publicada y doble ciego: estimulación activa durante seis sesiones de exposición superó al simulacro con la misma exposición, d de Cohen de −0,82 en 54 veteranos. No es dolor, y por eso aporta el método, no la eficacia.",
+           en: "Published and double-blind: active stimulation across six exposure sessions beat the sham with the same exposure, Cohen's d of −0.82 in 54 veterans. It is not pain, which is why it contributes the method and not the efficacy." },
+    },
+    {
+      k: { es: "Una lectura objetiva que las dos comparten", en: "An objective readout the two share" },
+      v: { es: "La amplitud P2. El ultrasonido la baja un 38,1 %, y bajo realidad virtual la caída de la intensidad referida siguió a la caída de la P2 con r = 0,433. Dos intervenciones, una misma moneda.",
+           en: "The P2 amplitude. Ultrasound lowers it by 38.1%, and under virtual reality the fall in reported intensity tracked the fall in P2 at r = 0.433. Two interventions, one currency." },
+    },
+  ],
+  hypTitle: { es: "La hipótesis central", en: "The central hypothesis" },
+  hyp: {
+    es: "La analgesia por realidad virtual y la del ultrasonido sobre la cingulada son subaditivas: combinadas dan menos que la suma, porque las dos actúan sobre el mismo sistema medial.",
+    en: "Virtual reality analgesia and cingulate ultrasound analgesia are sub-additive: combined they give less than the sum, because both act on the same medial system.",
+  },
+  hypWhy: {
+    es: "Es direccional y se puede perder. Su potencia sale de efectos ya medidos, no de cifras elegidas a mano, que es justo lo que faltaba en todo lo anterior. Tiene un discriminador objetivo en la P2. Y las dos respuestas sirven: si es subaditiva se retira el ultrasonido y queda realidad virtual sola, más barata y ya autorizada; si es aditiva hay una combinación que supera a la mejor opción no farmacológica en el único terreno donde la evidencia aguanta. Se pone a prueba con un factorial 2 × 2 intrasujeto con simulacro, y el término de interacción es toda la pregunta.",
+    en: "It is directional and losable. Its power comes from already measured effects rather than hand-picked figures, which is exactly what everything earlier was missing. It has an objective discriminator in P2. And both answers are useful: sub-additive retires the ultrasound and leaves virtual reality alone, cheaper and already authorised; additive leaves a combination beating the best non-pharmacological option on the one ground where the evidence holds. It is tested with a within-subject 2 × 2 factorial with sham, and the interaction term is the whole question.",
+  },
+  distTitle: { es: "La distancia que queda", en: "The distance that remains" },
+  dist: {
+    es: "No lleva el dolor a cero: el mejor efecto documentado aquí es de 1,09 puntos sobre diez, frente a simulacro, en dolor experimental. No sirve para crónico, que es donde está la mayor parte del sufrimiento que motivó esto. No escribe percepción, y el techo de ancho de banda sigue intacto. No toca la sustancia gris periacueductal, que sigue sin ningún ensayo humano. Y no está probado en pacientes.",
+    en: "It does not take pain to zero: the best effect documented here is 1.09 points out of ten, against sham, in experimental pain. It does not serve chronic pain, where most of the suffering that motivated this lives. It does not write percepts, and the bandwidth ceiling stands intact. It does not touch the periaqueductal grey, which still has no human trial. And it is not tested in patients.",
+  },
+  distEnd: {
+    es: "La distancia entre bajar 1,09 puntos en un laboratorio y eliminar el sufrimiento de un enfermo es enorme, y ninguna redacción la acorta. Lo honesto es otra cosa: de todos los caminos explorados, éste es el único cuyo primer paso se puede dar mañana con material publicado, y el único cuyo fracaso también enseñaría algo.",
+    en: "The distance between lowering 1.09 points in a laboratory and eliminating a sick person's suffering is enormous, and no drafting shortens it. The honest claim is a different one: of all the roads explored, this is the only one whose first step can be taken tomorrow with published material, and the only one whose failure would also teach something.",
+  },
+};
+
 export const access = {
   title: { es: "Si quieres el detalle", en: "If you want the detail" },
   body: {

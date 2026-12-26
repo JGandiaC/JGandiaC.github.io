@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Architectures, Bandwidth, Extinction, Power, Provenance, Session } from "./figures";
 import Hero from "./Hero";
 import {
-  access, arch, bandwidth, extinction, findings, funnel, gates, hero, honest, power, session, thesis, t, ui, type Lang,
+  access, arch, bandwidth, extinction, findings, funnel, gates, hero, honest, power, session, solution, thesis, t, ui, type Lang,
 } from "./content";
 import s from "./fulldive.module.css";
 
@@ -242,6 +242,28 @@ export default function FullDive() {
               <h3 className={s.h2} style={{ fontSize: "1.15rem", marginTop: "2.2rem" }}>{t(thesis.killTitle, lang)}</h3>
               <p>{t(thesis.kill, lang)}</p>
               <p>{t(thesis.border, lang)}</p>
+            </div>
+
+            <h3 className={s.h2} style={{ fontSize: "1.15rem", marginTop: "2.6rem" }}>{t(solution.title, lang)}</h3>
+            <div className={s.col}>
+              <p>{t(solution.lede, lang)}</p>
+              <p>{t(solution.turn, lang)}</p>
+            </div>
+            <div className={s.findings} style={{ margin: "1.6rem 0" }}>
+              {solution.parts.map((p) => (
+                <div className={s.finding} key={p.k.en}>
+                  <h3>{t(p.k, lang)}</h3>
+                  <p>{t(p.v, lang)}</p>
+                </div>
+              ))}
+            </div>
+            <div className={s.col}>
+              <h3 className={s.h2} style={{ fontSize: "1.05rem" }}>{t(solution.hypTitle, lang)}</h3>
+              <p className={s.claim}>{t(solution.hyp, lang)}</p>
+              <p>{t(solution.hypWhy, lang)}</p>
+              <h3 className={s.h2} style={{ fontSize: "1.05rem", marginTop: "2rem" }}>{t(solution.distTitle, lang)}</h3>
+              <p>{t(solution.dist, lang)}</p>
+              <p>{t(solution.distEnd, lang)}</p>
             </div>
 
             <div className={s.access}>
