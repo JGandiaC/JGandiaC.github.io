@@ -8,6 +8,9 @@ export const asset = (path: string) => `${BASE_PATH}/${path.replace(/^\//, "")}`
 
 export const OFFICIAL_RECORDS_URL = asset("caidos.json");
 
+/** Issue form that proposes a record for caidos.json; an approved issue is merged by .github/workflows/memorial-record.yml. */
+export const PROPOSE_RECORD_URL = "https://github.com/JGandiaC/JGandiaC.github.io/issues/new?template=memorial-86.yml";
+
 // Files are named by the first 12 hex chars of their SHA-256; the label shows the same id.
 const track = (hash: string) => ({ id: hash, title: `TX-${hash.slice(0, 6).toUpperCase()}`, src: asset(`music/${hash}.mp3`) });
 

@@ -1,0 +1,19 @@
+name: Memorial 86 · Proponer una chapa
+description: Pide que una chapa grabada en la web aparezca en el memorial para todos.
+title: "Memorial 86: "
+labels: [memorial-86]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este registro llega relleno desde la web (botón «Proponer al memorial»).
+        No cambies el JSON salvo para corregir el nombre, la fecha o la dedicatoria.
+        Se publicará cuando se revise y apruebe.
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro
+      description: Formato de caidos.json.
+      render: json
+    validations:
+      required: true

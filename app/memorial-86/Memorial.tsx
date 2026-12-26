@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -42,6 +42,11 @@ export default function Memorial() {
   const introDone = useCallback(() => setReady(true), []);
   const heroRef = useRef<HTMLDivElement>(null);
   const [lily, setLily] = useState(1);
+  // On the 3D wire the heading clears out once the walk starts, so it never sits over the tags.
+  const { scrollYProgress: walk } = useScroll({ target: fieldRef, offset: ["start start", "end end"] });
+  const headOpacity = useTransform(walk, [0, 0.1], [1, 0]);
+  const headY = useTransform(walk, [0, 0.1], [0, reduce ? 0 : -60]);
+  const headVisibility = useTransform(walk, (v) => (v > 0.1 ? "hidden" : "visible"));
 
   // The lily field grows under the hero and the tag field, and sinks away elsewhere.
   useEffect(() => {
@@ -124,7 +129,10 @@ export default function Memorial() {
             aria-labelledby="m86-field-title"
           >
             <div className={`${styles.section} ${styles.fieldContent}`}>
-              <div className={styles.sectionHead}>
+              <motion.div
+                className={styles.sectionHead}
+                style={in3d ? { opacity: headOpacity, y: headY, visibility: headVisibility } : undefined}
+              >
                 <p className={styles.kicker}>Campo de chapas</p>
                 <SplitTitle id="m86-field-title" className={styles.sectionTitle} text="Los que no volvieron" />
                 <p className={styles.lede}>
@@ -135,7 +143,7 @@ export default function Memorial() {
                 <button type="button" className={`${styles.btnGhost} ${styles.secondary}`} onClick={() => setMode(true)}>
                   Activar modo memorial
                 </button>
-              </div>
+              </motion.div>
               <TagField
                 records={registry.records}
                 flowers={registry.flowers}
