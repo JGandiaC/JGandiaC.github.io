@@ -1,4 +1,4 @@
-import { LIMITS } from "./constants";
+import { LIMITS, PROPOSE_RECORD_URL } from "./constants";
 
 /** Shape stored in caidos.json, localStorage and export files. */
 export type FallenRecord = {
@@ -98,6 +98,12 @@ export function toExportJson(records: FallenRecord[]) {
     ...(example ? { example } : {}),
   }));
   return JSON.stringify({ format: "memorial-86", version: 1, exportedAt: new Date().toISOString(), records: clean }, null, 2);
+}
+
+/** GitHub issue link with the record pre-filled, for the shared memorial. */
+export function proposeUrl({ id, name, date, dedication, seed, createdAt }: FallenRecord) {
+  const json = JSON.stringify({ id, name, date, ...(dedication ? { dedication } : {}), seed, createdAt }, null, 2);
+  return `${PROPOSE_RECORD_URL}&title=${encodeURIComponent(`Memorial 86: ${name}`)}&registro=${encodeURIComponent(json)}`;
 }
 
 const MONTHS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];

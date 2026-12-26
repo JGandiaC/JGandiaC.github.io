@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { offerFlower, stageFocus } from "../gl/tagBus";
 import { useDialog } from "../hooks/useDialog";
-import { type Fallen, formatDay } from "../lib/records";
+import { type Fallen, formatDay, proposeUrl } from "../lib/records";
 import styles from "../memorial.module.css";
 import DogTag from "./DogTag";
 import { LilyGlyph } from "./Landscape";
@@ -150,6 +150,9 @@ function Panel({ record, flowers, onClose, onFlower, onEdit, onDelete, in3d = fa
               <button type="button" className={styles.btnText} onClick={() => onEdit(record)}>
                 Editar
               </button>
+              <a className={styles.btnText} href={proposeUrl(record)} target="_blank" rel="noopener noreferrer">
+                Proponer al memorial
+              </a>
               {confirming ? (
                 <>
                   <button type="button" className={`${styles.btnText} ${styles.danger}`} onClick={() => onDelete(record.id)}>
