@@ -27,6 +27,7 @@ export default function Home() {
                 {person.linkedin && <a href={person.linkedin}>LinkedIn</a>}
                 {person.email && <a href={`mailto:${person.email}`}>{person.email}</a>}
                 <a href="/memorial-86/">86 · Memorial</a>
+                <a href="/full-dive/">Full dive · I+D</a>
               </nav>
             </div>
           </div>

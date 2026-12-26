@@ -53,6 +53,11 @@ export default function SiteNav() {
             86
           </a>
         </li>
+        <li>
+          <a href="/full-dive/" className="site-nav-extra" aria-label="Full dive, investigación">
+            I+D
+          </a>
+        </li>
       </ul>
     </nav>
   );
