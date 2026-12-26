@@ -40,8 +40,8 @@ export const findings = [
     n: "01",
     title: { es: "La evidencia premia lo agudo y castiga lo crónico", en: "The evidence rewards the acute and punishes the chronic" },
     body: {
-      es: "En dolor agudo la realidad virtual funciona: 92 ensayos aleatorizados y 7.133 participantes dan una diferencia media estandarizada de −0,78. En dolor crónico el mismo principio se apaga. El ensayo más citado de un producto autorizado midió d = 0,18 a los tres meses, y fueron sus propios autores quienes lo llamaron insignificante.",
-      en: "In acute pain, virtual reality works: 92 randomized trials and 7,133 participants give a standardised mean difference of −0.78. In chronic pain the same principle goes quiet. The most cited trial of an authorised product measured d = 0.18 at three months, and it was its own authors who called that negligible.",
+      es: "En dolor agudo la realidad virtual funciona: 92 ensayos aleatorizados y 7.133 participantes dan una diferencia media estandarizada de −0,78. En dolor crónico el mismo principio se apaga. El ensayo más citado de un producto autorizado midió d = 0,18 a los tres meses, y fueron sus propios autores quienes lo llamaron insignificante. En 2026, un ensayo independiente de tres brazos con 385 pacientes lo remató: ni el contenido conductual ni la distracción pura se separaron del simulacro, y el simulacro bajó algo más que el brazo activo.",
+      en: "In acute pain, virtual reality works: 92 randomized trials and 7,133 participants give a standardised mean difference of −0.78. In chronic pain the same principle goes quiet. The most cited trial of an authorised product measured d = 0.18 at three months, and it was its own authors who called that negligible. In 2026 an independent three-arm trial with 385 patients finished the job: neither behavioural content nor pure distraction separated from the sham, and the sham fell slightly further than the active arm.",
     },
   },
   {
@@ -64,8 +64,8 @@ export const findings = [
     n: "04",
     title: { es: "El modo de fallo dominante no es la eficacia", en: "The dominant failure mode is not efficacy" },
     body: {
-      es: "La empresa que mejor demostró su terapia digital quebró con la autorización regulatoria en la mano. Lo que la hundió fue el reembolso y la carga de trabajo de enfermería. Un dispositivo que exige diez minutos de una enfermera por sesión no fracasa en el ensayo: fracasa en la planta.",
-      en: "The company that best demonstrated its digital therapy went bankrupt with regulatory authorisation in hand. What sank it was reimbursement and nursing workload. A device that costs ten minutes of a nurse per session does not fail in the trial: it fails on the ward.",
+      es: "La empresa que mejor demostró su terapia digital quebró con la autorización regulatoria en la mano. Lo que la hundió fue el reembolso y la carga de trabajo de enfermería. Un dispositivo que exige diez minutos de una enfermera por sesión no fracasa en el ensayo: fracasa en la planta. Y en noviembre de 2026 un pagador grande declaró experimental y no probada toda la categoría autorizada por la FDA para dolor lumbar crónico. La autorización y el pago son dos puertas; la segunda se cerró después de abrirse la primera.",
+      en: "The company that best demonstrated its digital therapy went bankrupt with regulatory authorisation in hand. What sank it was reimbursement and nursing workload. A device that costs ten minutes of a nurse per session does not fail in the trial: it fails on the ward. And in November 2026 a large payer declared the whole FDA-authorised category for chronic low back pain experimental and unproven. Authorisation and payment are two doors; the second shut after the first opened.",
     },
   },
   {
@@ -113,8 +113,8 @@ export const session = {
 export const extinction = {
   title: { es: "La trampa del refuerzo, sesión a sesión", en: "The reinforcement trap, session by session" },
   body: {
-    es: "Con la tasa a cero las dos curvas coinciden y la hipótesis no predice nada: ése es el resultado nulo que el ensayo debe poder encontrar. Donde se cruzan está el número de sesiones a partir del cual el sistema prudente supera al ávido. La tasa está inventada; la dirección no.",
-    en: "With the rate at zero the two curves coincide and the hypothesis predicts nothing: that is the null result the trial must be able to find. Where they cross is the number of sessions after which the cautious system overtakes the eager one. The rate is invented; the direction is not.",
+    es: "Con la tasa a cero las dos curvas coinciden y la hipótesis no predice nada: ése es el resultado nulo que el ensayo debe poder encontrar. Donde se cruzan está el número de sesiones a partir del cual el sistema prudente supera al ávido. La tasa es una hipótesis que lleva escrito su procedimiento; la dirección no depende de ella.",
+    en: "With the rate at zero the two curves coincide and the hypothesis predicts nothing: that is the null result the trial must be able to find. Where they cross is the number of sessions after which the cautious system overtakes the eager one. The rate is a hypothesis that carries its own procedure; the direction does not depend on it.",
   },
 };
 
@@ -343,10 +343,10 @@ export const thesis = {
     es: "La secuencia tiene una propiedad deseable: cada año produce algo publicable aunque el siguiente fracase. Si la decodificación resulta inviable, quedan la caracterización del montaje, la psicofísica y el conjunto de datos. Si el predictor de respuesta no aparece, queda la demostración negativa, que es exactamente lo que la literatura pidió en 2009.",
     en: "The sequence has a desirable property: each year produces something publishable even if the next one fails. If decoding turns out unviable, the montage characterisation, the psychophysics and the dataset remain. If the response predictor does not appear, the negative demonstration remains, which is exactly what the literature asked for in 2009.",
   },
-  killTitle: { es: "Qué invalidaría la tesis entera", en: "What would invalidate the entire thesis" },
+  killTitle: { es: "El falsador se ha disparado a medias", en: "The falsifier half fired" },
   kill: {
-    es: "Si se sostiene el resultado nulo de 2026 —el ensayo en quemados con 67 pacientes en el que más inmersión elevó la presencia percibida sin añadir analgesia—, se cae la premisa del dispositivo de inmersión máxima y con ella el sentido de adaptar el contenido con precisión. No destruye la tesis, la reorienta: el eje relevante dejaría de ser cuánta inmersión y pasaría a ser de qué tipo. Las contribuciones 1, 2 y 6 sobreviven intactas; la 3 pierde casi todo su interés.",
-    en: "If the 2026 null result holds — the burns trial with 67 patients in which more immersion raised perceived presence but added no analgesia — the premise of the maximum-immersion device collapses, and with it the point of adapting content precisely. That does not destroy the thesis, it reorients it: the relevant axis would stop being how much immersion and become what kind. Contributions 1, 2 and 6 survive intact; 3 loses almost all its interest.",
+    es: "Esta tesis dejó escrito qué la invalidaría, y en 2026 parte de ello ocurrió. Primero el ensayo en quemados con 67 pacientes, donde más inmersión elevó la presencia percibida sin añadir analgesia. Después el de tres brazos con 385, donde el tipo de contenido tampoco importó. Cae la premisa del dispositivo de inmersión máxima y, con ella, casi todo el interés de adaptar el contenido en dolor crónico: la contribución 3 pasa a ser condicionada, solo tiene sentido dentro de una ventana de procedimiento agudo y solo si antes existe el predictor de respuesta. Las contribuciones 1, 2 y 6 sobreviven intactas, que es exactamente lo que esta tesis dijo que pasaría. Y la hipótesis de la contingencia queda intacta porque ninguno de los dos ensayos manipuló el acoplamiento: manipularon la cantidad y el tipo.",
+    en: "This thesis wrote down what would invalidate it, and in 2026 part of that happened. First the burns trial with 67 patients, where more immersion raised perceived presence but added no analgesia. Then the three-arm trial with 385, where the type of content did not matter either. The premise of the maximum-immersion device collapses, and with it almost all the point of adapting content in chronic pain: contribution 3 becomes conditional, making sense only inside an acute procedural window and only once the response predictor exists. Contributions 1, 2 and 6 survive intact, which is exactly what this thesis said would happen. And the contingency hypothesis stands untouched, because neither trial manipulated coupling: they manipulated amount and type.",
   },
   border: {
     es: "Y hay un riesgo de encuadre que conviene nombrar. Un proyecto de sueños con hardware barato publicó métodos, código y una medida objetiva del estado. Otro lleva años aceptando reservas sin un solo resultado publicado. La diferencia entre los dos no es la ambición: es haber publicado los métodos y tener una medida que no se da por supuesta. Esta línea de trabajo vive o muere en ese lado de la frontera.",
