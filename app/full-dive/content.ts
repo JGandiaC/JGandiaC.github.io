@@ -227,3 +227,143 @@ export const ui = {
   needed: { es: "necesario para el full dive", en: "needed for full dive" },
   achieved: { es: "demostrado en humanos", en: "demonstrated in humans" },
 };
+
+/* ------------------------------------------------------------- the thesis */
+
+export const thesis = {
+  kicker: { es: "La tesis", en: "The thesis" },
+  title: {
+    es: "Seis contribuciones, y la que de verdad la sostiene",
+    en: "Six contributions, and the one that actually holds it up",
+  },
+  claim: {
+    es: "Un dispositivo que se abstiene cuando no puede saber, y cuya salida está acotada por construcción, es defendible. Uno que siempre actúa sobre su mejor estimación, no.",
+    en: "A device that abstains when it cannot know, and whose output is bounded by construction, is defensible. One that always acts on its best estimate is not.",
+  },
+  body: {
+    es: "Lo que sigue no es una lista de técnicas disponibles: es el orden en que hay que atacar el problema para que cada año produzca algo publicable aunque el siguiente fracase. Las seis comparten un obstáculo que ninguna esquiva, y conviene decirlo antes que nada: el conjunto de datos no existe.",
+    en: "What follows is not a list of available techniques: it is the order in which the problem has to be attacked so that each year produces something publishable even if the next one fails. All six share one obstacle none of them dodges, and it is worth saying first: the dataset does not exist.",
+  },
+  contribs: [
+    {
+      n: "01",
+      title: { es: "Decodificar con abstención", en: "Decoding with abstention" },
+      body: {
+        es: "Un modelo con cobertura garantizada que renuncia a responder cuando el intervalo se ensancha demasiado. La garantía se degrada aquí porque la señal está autocorrelacionada y el paciente de dentro del procedimiento no es el mismo proceso que el de fuera, así que hay que medir ese daño en vez de ignorarlo.",
+        en: "A model with guaranteed coverage that declines to answer when the interval widens too far. The guarantee degrades here because the signal is autocorrelated and the patient inside the procedure is not the same process as the patient outside it, so that damage has to be measured rather than ignored.",
+      },
+      why: {
+        es: "Baja confianza significa «sin inferencia», nunca «sin riesgo».",
+        en: "Low confidence means “no inference”, never “no risk”.",
+      },
+    },
+    {
+      n: "02",
+      title: { es: "El predictor de respuesta", en: "The response predictor" },
+      body: {
+        es: "La literatura lleva pidiéndolo desde 2009, cuando un ensayo encontró más dolor en el grupo de realidad virtual y sus autores escribieron que la terapia no puede recomendarse sin un predictor validado. Diecisiete años después sigue sin existir.",
+        en: "The literature has been asking for it since 2009, when a trial found more pain in the virtual-reality group and its authors wrote that the therapy cannot be recommended without a validated predictor. Seventeen years later it still does not exist.",
+      },
+      why: {
+        es: "Sin él, el peor caso del dispositivo queda sin acotar.",
+        en: "Without it, the device's worst case stays unbounded.",
+      },
+    },
+    {
+      n: "03",
+      title: { es: "Adaptación como control con restricciones duras", en: "Adaptation as control with hard constraints" },
+      body: {
+        es: "La política pide, el supervisor autoriza, y la salida se proyecta sobre el conjunto admisible antes de ejecutarse. Separar optimizar de autorizar es lo que convierte una demostración en una garantía, porque la seguridad deja de depender de que el aprendizaje haya convergido bien.",
+        en: "The policy requests, the supervisor authorises, and the output is projected onto the admissible set before it executes. Separating optimising from authorising is what turns a demonstration into a guarantee, because safety stops depending on the learning having converged well.",
+      },
+      why: {
+        es: "Es también la contribución que más pierde si el máximo de inmersión no importa.",
+        en: "It is also the contribution that loses most if maximum immersion turns out not to matter.",
+      },
+    },
+    {
+      n: "04",
+      title: { es: "Inferencia con montaje degradado", en: "Inference with a degraded montage" },
+      body: {
+        es: "Electroencefalografía en decúbito supino y bajo la correa de un visor: se pierden electrodos justo bajo el occipucio, que es donde está la zona que más importa. La señal se degrada precisamente en el momento clínico que cuenta, y el modelo tiene que saberlo.",
+        en: "Electroencephalography in a recumbent position and under a headset strap: electrodes are lost right under the occiput, which is where the region that matters most sits. The signal degrades exactly at the clinical moment that counts, and the model has to know it.",
+      },
+      why: {
+        es: "Es el trabajo menos vistoso y el único que se puede empezar mañana.",
+        en: "It is the least glamorous piece of work and the only one that could start tomorrow.",
+      },
+    },
+    {
+      n: "05",
+      title: { es: "Dosis percibida en vez de voltaje", en: "Perceived dose instead of voltage" },
+      body: {
+        es: "Psicofísica adaptativa del canal táctil: lo que importa no es la amplitud que se envía sino la intensidad que se siente, y la relación entre ambas cambia con el sitio del cuerpo, la piel y el propio paciente.",
+        en: "Adaptive psychophysics of the tactile channel: what matters is not the amplitude sent but the intensity felt, and the relationship between the two changes with body site, skin and the patient.",
+      },
+      why: {
+        es: "Sin esto, «dosis» es una palabra sin unidades.",
+        en: "Without this, “dose” is a word with no units.",
+      },
+    },
+    {
+      n: "06",
+      title: { es: "Verificación: envolvente y cegamiento como propiedades demostrables", en: "Verification: envelope and blinding as demonstrable properties" },
+      body: {
+        es: "Que la envolvente se respeta no debería ser un resultado experimental sino un teorema sobre el sistema, y que el cegamiento se sostiene no debería declararse sino medirse con un índice capaz de detectar el desenmascaramiento asimétrico típico de los ensayos digitales.",
+        en: "That the envelope holds should not be an experimental result but a theorem about the system, and that blinding holds should not be declared but measured, with an index able to detect the asymmetric unblinding typical of digital trials.",
+      },
+      why: {
+        es: "Es la pieza independiente del resultado clínico: sobrevive aunque el dispositivo no funcione.",
+        en: "It is the piece independent of the clinical result: it survives even if the device does not work.",
+      },
+    },
+  ],
+  arcTitle: { es: "Ordenado para que cada año aguante solo", en: "Ordered so each year stands alone" },
+  arc: [
+    {
+      year: { es: "Año 1", en: "Year 1" },
+      work: { es: "Caracterización del montaje en decúbito, banco de medida de latencia, psicofísica táctil en voluntarios, protocolo del estudio de viabilidad", en: "Characterisation of the recumbent montage, latency measurement bench, tactile psychophysics in volunteers, feasibility study protocol" },
+      which: "4, 5",
+      out: { es: "Dos artículos metodológicos y el protocolo aprobado por el comité de ética", en: "Two methodological papers and the protocol approved by the ethics committee" },
+    },
+    {
+      year: { es: "Año 2", en: "Year 2" },
+      work: { es: "Estudio de viabilidad no intervencionista: recogida del conjunto de datos; decodificación con abstención sobre datos propios y públicos", en: "Non-interventional feasibility study: dataset collection; decoding with abstention on our own and public data" },
+      which: "1, 4",
+      out: { es: "El conjunto de datos, publicado, y el primer decodificador con cobertura garantizada", en: "The dataset, published, and the first decoder with guaranteed coverage" },
+    },
+    {
+      year: { es: "Año 3", en: "Year 3" },
+      work: { es: "Ensayo controlado con sham; heterogeneidad del efecto; política restringida fuera de línea; verificación de la envolvente y del cegamiento", en: "Sham-controlled trial; effect heterogeneity; constrained offline policy; verification of the envelope and of the blinding" },
+      which: "2, 3, 6",
+      out: { es: "El predictor de respuesta y la demostración de que la política respeta la envolvente por construcción", en: "The response predictor and the demonstration that the policy respects the envelope by construction" },
+    },
+  ],
+  arcNote: {
+    es: "La secuencia tiene una propiedad deseable: cada año produce algo publicable aunque el siguiente fracase. Si la decodificación resulta inviable, quedan la caracterización del montaje, la psicofísica y el conjunto de datos. Si el predictor de respuesta no aparece, queda la demostración negativa, que es exactamente lo que la literatura pidió en 2009.",
+    en: "The sequence has a desirable property: each year produces something publishable even if the next one fails. If decoding turns out unviable, the montage characterisation, the psychophysics and the dataset remain. If the response predictor does not appear, the negative demonstration remains, which is exactly what the literature asked for in 2009.",
+  },
+  killTitle: { es: "Qué invalidaría la tesis entera", en: "What would invalidate the entire thesis" },
+  kill: {
+    es: "Si se sostiene el resultado nulo de 2026 —el ensayo en quemados con 67 pacientes en el que más inmersión elevó la presencia percibida sin añadir analgesia—, se cae la premisa del dispositivo de inmersión máxima y con ella el sentido de adaptar el contenido con precisión. No destruye la tesis, la reorienta: el eje relevante dejaría de ser cuánta inmersión y pasaría a ser de qué tipo. Las contribuciones 1, 2 y 6 sobreviven intactas; la 3 pierde casi todo su interés.",
+    en: "If the 2026 null result holds — the burns trial with 67 patients in which more immersion raised perceived presence but added no analgesia — the premise of the maximum-immersion device collapses, and with it the point of adapting content precisely. That does not destroy the thesis, it reorients it: the relevant axis would stop being how much immersion and become what kind. Contributions 1, 2 and 6 survive intact; 3 loses almost all its interest.",
+  },
+  border: {
+    es: "Y hay un riesgo de encuadre que conviene nombrar. Un proyecto de sueños con hardware barato publicó métodos, código y una medida objetiva del estado. Otro lleva años aceptando reservas sin un solo resultado publicado. La diferencia entre los dos no es la ambición: es haber publicado los métodos y tener una medida que no se da por supuesta. Esta línea de trabajo vive o muere en ese lado de la frontera.",
+    en: "And there is a framing risk worth naming. One dream-engineering project with cheap hardware published its methods, its code and an objective measure of state. Another has spent years taking pre-orders without a single published result. The difference between them is not ambition: it is having published the methods and having a measure that is not assumed. This line of work lives or dies on that side of the border.",
+  },
+};
+
+export const access = {
+  title: { es: "Si quieres el detalle", en: "If you want the detail" },
+  body: {
+    es: "Todo lo de esta página sale de un repositorio con los informes completos, las notas de investigación con la fuente de cada afirmación, los modelos 3D de cada componente de hardware y el protocolo del experimento in silico. El repositorio es privado.",
+    en: "Everything on this page comes from a repository holding the full reports, the research notes with a source for every claim, the 3D models of each hardware component and the protocol for the in-silico experiment. The repository is private.",
+  },
+  noAccess: {
+    es: "Si el enlace te da un 404, es que no tienes acceso: no está roto. Para solicitarlo, escribe a jgandiac indicando para qué lo quieres.",
+    en: "If the link gives you a 404, you do not have access: it is not broken. To request it, write to jgandiac saying what you want it for.",
+  },
+  repo: { es: "Abrir el repositorio", en: "Open the repository" },
+  ask: { es: "Solicitar acceso", en: "Request access" },
+};

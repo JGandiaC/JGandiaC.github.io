@@ -60,6 +60,66 @@
   max-width: 52ch; margin: 0; color: #fff; font-size: 1.1em;
 }
 
+/* The hero scene sits behind the headline and bleeds past the text column. */
+.heroScene {
+  position: relative; width: 100%; height: clamp(260px, 42vh, 420px);
+  margin: 0.5rem 0 1.5rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.heroScene canvas { display: block; }
+.scaleNote {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem;
+  font-family: var(--fd-sans), system-ui, sans-serif; font-size: 0.8rem;
+  color: var(--fd-dim); margin: -0.75rem 0 1.5rem;
+}
+.scaleNote b { font-weight: 500; }
+.scaleIn b { color: var(--fd-blue); }
+.scaleOut b { color: var(--fd-amber); }
+.scaleGap b { color: var(--fd-red); }
+
+/* ------------------------------------------------------------- the thesis */
+.claim {
+  font-family: var(--fd-sans), system-ui, sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem); line-height: 1.3; font-weight: 500;
+  color: #fff; max-width: 38ch; margin: 0 0 1.4rem;
+  border-left: 2px solid var(--fd-amber); padding-left: 1.1rem;
+}
+.contribs { counter-reset: contrib; display: grid; gap: 1px; background: var(--fd-line);
+  border: 1px solid var(--fd-line); margin: 1.8rem 0; }
+@media (min-width: 900px) { .contribs { grid-template-columns: 1fr 1fr; } }
+.contrib { background: #0a0f1a; padding: 1.2rem clamp(1rem, 2vw, 1.5rem); }
+.contrib h3 {
+  font-family: var(--fd-sans), system-ui, sans-serif; font-size: 1rem; font-weight: 600;
+  margin: 0 0 0.45rem; color: #fff; letter-spacing: -0.01em;
+}
+.contrib p { margin: 0; font-size: 0.97em; }
+.contrib .cnum {
+  font-family: var(--fd-mono), ui-monospace, monospace; font-size: 0.76rem;
+  color: var(--fd-amber); display: block; margin-bottom: 0.4rem;
+}
+.contrib .cwhy {
+  display: block; margin-top: 0.6rem; font-family: var(--fd-sans), system-ui, sans-serif;
+  font-size: 0.82rem; color: var(--fd-dim);
+}
+
+/* --------------------------------------------------------------- the ask */
+.access {
+  border: 1px solid var(--fd-amber); padding: 1.3rem clamp(1rem, 2.5vw, 1.6rem);
+  margin: 2rem 0; max-width: 66ch;
+  font-family: var(--fd-sans), system-ui, sans-serif; font-size: 0.92rem; line-height: 1.55;
+}
+.access h3 { margin: 0 0 0.6rem; font-size: 1.05rem; font-weight: 600; color: #fff; }
+.access p { margin: 0 0 0.8rem; }
+.access p:last-child { margin: 0; }
+.accessLinks { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; margin-top: 1rem; }
+.accessLinks a {
+  border: 1px solid var(--fd-line); padding: 0.45rem 0.9rem; text-decoration: none;
+  color: var(--fd-paper); font-weight: 500;
+}
+.accessLinks a:hover { border-color: var(--fd-amber); color: var(--fd-amber); }
+.accessLinks a.primary { border-color: var(--fd-amber); color: var(--fd-amber); }
+
 /* -------------------------------------------------------------- sections */
 .section { border-top: 1px solid var(--fd-line); padding: 2.8rem 0 1.4rem; }
 .h2 {
