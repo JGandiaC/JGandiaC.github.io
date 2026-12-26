@@ -134,22 +134,28 @@ export function IntroSequence({ onDone }: { onDone: () => void }) {
 /** Word-by-word rise from behind a mask, triggered on scroll. */
 export function SplitTitle({ text, className, id }: { text: string; className?: string; id?: string }) {
   const reduce = useReducedMotion();
+  // The heading drives the reveal: each word sits clipped inside its mask, so it never "enters view" on its own.
   return (
-    <h2 id={id} className={className} aria-label={text}>
+    <motion.h2
+      id={id}
+      className={className}
+      aria-label={text}
+      initial={reduce ? false : "hidden"}
+      whileInView="shown"
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+    >
       {text.split(" ").map((w, i) => (
         <span key={i} className={styles.wordMask} aria-hidden="true">
           <motion.span
             className={styles.word}
-            initial={reduce ? false : { y: "110%", rotate: 4 }}
-            whileInView={{ y: "0%", rotate: 0 }}
-            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+            variants={{ hidden: { y: "110%", rotate: 4 }, shown: { y: "0%", rotate: 0 } }}
             transition={{ delay: i * 0.09, duration: 1, ease: EASE }}
           >
             {w}
-          </motion.span>{" "}
+          </motion.span>
         </span>
       ))}
-    </h2>
+    </motion.h2>
   );
 }
 

@@ -492,8 +492,18 @@
   pointer-events: auto;
 }
 .wireSection .sectionHead {
+  position: relative;
   max-width: 34rem;
   text-shadow: 0 2px 18px rgb(0 0 0 / 0.85);
+}
+/* The head stays pinned while tags and lilies pass behind it: a dark scrim keeps it readable. */
+.wireSection .sectionHead::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2.5rem -6rem -2.5rem calc(-1 * var(--pad) - 2rem);
+  background: radial-gradient(ellipse 70% 75% at 35% 50%, rgb(8 10 14 / 0.88), rgb(8 10 14 / 0.6) 55%, transparent 80%);
+  pointer-events: none;
 }
 .wireOverlay {
   position: fixed;
